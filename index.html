@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#344b2e">
 <link rel="preload" as="image" href="assets/forest.webp">
+<link rel="preload" as="image" href="assets/token-flower.webp">
+<link rel="preload" as="image" href="assets/token-star.webp">
 <title>Игра с троллями</title>
 <style>
 :root {
@@ -92,9 +94,12 @@ h2 { font-size:clamp(1.25rem,3.5vw,1.8rem); letter-spacing:-.03em }
   top:calc(15% + var(--row) * 14.86%); transform:translate(-50%,-50%);
   width:82%; aspect-ratio:1; border-radius:50%;
 }
-.token { width:100%; aspect-ratio:1; border-radius:50%; display:grid; place-items:center; line-height:1; color:white; font-weight:900; border:2px solid #fff8; font-size:clamp(.75rem,2.5vw,1.5rem); text-shadow:0 1px 3px #0004 }
-.child { background:radial-gradient(circle at 34% 24%, #a380f0, var(--purple) 71%) }
-.teacher { background:radial-gradient(circle at 34% 24%, #ffab69, var(--orange) 74%) }
+.token {
+  display:block; width:100%; aspect-ratio:1;
+  background-position:center; background-size:contain; background-repeat:no-repeat;
+}
+.token.child { background-image:url("assets/token-flower.webp") }
+.token.teacher { background-image:url("assets/token-star.webp") }
 .cell.winning { box-shadow:0 0 0 2px white, 0 0 0 4px #147061 }
 .falling { animation:fall .26s cubic-bezier(.45,.03,.8,1.05) both }
 @keyframes fall { from { transform:translateY(-85%); opacity:.15 } to { transform:translateY(0); opacity:1 } }
@@ -118,7 +123,7 @@ dialog::backdrop { background:#17263c75 }
 .pickers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px }
 .picker { min-width:0 }
 .picker-title { display:flex; align-items:center; gap:7px; font-weight:800; margin-bottom:7px }
-.picker-title .token { width:19px; flex:0 0 19px; font-size:.69rem }
+.picker-title .token { width:19px; flex:0 0 19px }
 .troll-options { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px }
 .troll-option {
   border:1px solid var(--line); background:#f8fbfa; border-radius:11px; padding:4px 1px 5px;
@@ -164,7 +169,7 @@ dialog::backdrop { background:#17263c75 }
   display:flex; align-items:center; gap:4px; margin-top:2px;
   font-size:.71rem; line-height:1.15; color:#e8c7a0;
 }
-.score-role .token { width:13px; flex:0 0 13px; font-size:.53rem; border-width:1px }
+.score-role .token { width:13px; flex:0 0 13px }
 .score-name {
   display:block; font-family:Georgia,serif; font-size:clamp(.93rem,1.48vw,1.2rem);
   line-height:1.08; letter-spacing:.01em; text-shadow:0 1px 2px #321609;
@@ -196,7 +201,7 @@ dialog::backdrop { background:#17263c75 }
   .score-card::before { inset:2px; border-radius:8px }
   .score-name { font-size:clamp(.63rem,2.1vw,.9rem) }
   .score-role { justify-content:center; margin-top:1px; font-size:clamp(.52rem,1.65vw,.69rem); gap:2px }
-  .score-role .token { width:9px; flex-basis:9px; font-size:.35rem }
+  .score-role .token { width:9px; flex-basis:9px }
   .score-total { min-width:0; font-size:.72rem; padding:1px 4px; gap:3px; border-radius:5px }
 }
 @media(max-width:480px) {
@@ -300,7 +305,6 @@ const trolls = [
   {name:'Персик', image:'peach.webp'}
 ];
 const selectedTrolls = [0, 1];
-const symbols = ['✿','✦'];
 const modeButtons = [...document.querySelectorAll('.mode')];
 let selectedMode = 'start';
 let field, cards, queue, history, player, outcome, winning, pending, scores;
@@ -333,7 +337,6 @@ function startGame() {
 function token(owner, falling = false) {
   const span = document.createElement('span');
   span.className = 'token ' + colors[owner] + (falling ? ' falling' : '');
-  span.textContent = symbols[owner];
   span.setAttribute('aria-hidden', 'true');
   return span;
 }
