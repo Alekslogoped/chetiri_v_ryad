@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#344b2e">
 <link rel="preload" as="image" href="assets/forest.webp">
-<link rel="preload" as="image" href="assets/sign-student.webp">
-<link rel="preload" as="image" href="assets/sign-teacher.webp">
+<link rel="preload" as="image" href="assets/sign-student.webp?v=2">
+<link rel="preload" as="image" href="assets/sign-teacher.webp?v=2">
 <link rel="preload" as="image" href="assets/token-flower.webp">
 <link rel="preload" as="image" href="assets/token-star.webp">
 <title>Игра с троллями</title>
@@ -19,7 +19,7 @@
 }
 * { box-sizing:border-box }
 body {
-  margin:0; min-height:100dvh; color:var(--ink); overflow-x:clip;
+  margin:0; min-height:100dvh; color:var(--ink);
   background:var(--paper) url("assets/forest.webp") center / cover no-repeat fixed;
 }
 button { font:inherit; color:inherit; cursor:pointer }
@@ -54,8 +54,8 @@ h2 { font-size:clamp(1.25rem,3.5vw,1.8rem); letter-spacing:-.03em }
   column-gap:clamp(4px,1.65vw,18px); align-items:center; justify-content:center;
   padding-top:clamp(35px,6.5vh,65px);
 }
-#troll-child { grid-area:child; --glow:#aa78ff; --sign-entry:-40vw }
-#troll-teacher { grid-area:teacher; --glow:#ffad48; --sign-entry:40vw }
+#troll-child { grid-area:child; --glow:#aa78ff }
+#troll-teacher { grid-area:teacher; --glow:#ffad48 }
 .play {
   grid-area:field; justify-self:center; width:100%;
   max-width:max(300px,calc((100dvh - 180px) * 1.12));
@@ -136,10 +136,12 @@ dialog::backdrop { background:#17263c75 }
   object-fit:contain; object-position:center bottom;
 }
 .stage-player {
-  display:grid; justify-items:center; align-self:center; gap:clamp(9px,1.6vh,15px); min-width:0;
+  display:grid; justify-items:center; align-self:center; min-width:0;
 }
 .troll-figure {
-  display:block; width:100%; height:auto; max-height:min(49vh,278px); aspect-ratio:4/5;
+  position:relative; z-index:1; display:block;
+  width:100%; height:auto; max-height:min(49vh,278px); aspect-ratio:4/5;
+  margin-bottom:calc(-1% * var(--foot-inset) - 1px);
   object-fit:contain; object-position:center bottom;
   filter:drop-shadow(0 5px 4px #17240e4d);
 }
@@ -151,19 +153,6 @@ dialog::backdrop { background:#17263c75 }
   display:grid; justify-items:center; width:100%; min-width:0; gap:4px;
   color:#fff3d8;
 }
-.score-card.entering { animation:sign-enter .45s cubic-bezier(.2,.8,.3,1) both }
-@keyframes sign-enter { from { transform:translateX(var(--sign-entry)); opacity:0 } }
-.role-sign-wrap { position:relative; isolation:isolate; width:100% }
-.role-sign-wrap::before {
-  content:""; position:absolute; z-index:-1; top:55%; transform:translateY(-50%);
-  height:27%; width:max(16px,calc((100vw - 1160px)/2 + 18px));
-  border-block:1px solid #704223;
-  background:repeating-linear-gradient(178deg,#f6bc781f 0 1px,transparent 1px 4px),
-    linear-gradient(#a56637,#704021);
-  box-shadow:0 2px 3px #35211055;
-}
-#troll-child .role-sign-wrap::before { right:calc(100% - 4px) }
-#troll-teacher .role-sign-wrap::before { left:calc(100% - 4px) }
 .role-sign {
   display:block; width:100%; height:auto;
   filter:drop-shadow(0 2px 3px #301b1485);
@@ -206,7 +195,7 @@ dialog::backdrop { background:#17263c75 }
   .board { --card-height:32px }
   .big-picture { min-height:85px; margin:10px 0 }
 }
-@media(prefers-reduced-motion:reduce) { .falling, .score-total.earned, .score-card.entering { animation:none } }
+@media(prefers-reduced-motion:reduce) { .falling, .score-total.earned { animation:none } }
 </style>
 </head>
 <body>
@@ -286,13 +275,13 @@ const get = id => document.getElementById(id);
 const rows = 6;
 const columns = 7;
 const players = ['Ученик','Педагог'];
-const roleSigns = ['sign-student.webp','sign-teacher.webp'];
+const roleSigns = ['sign-student.webp?v=2','sign-teacher.webp?v=2'];
 const colors = ['child','teacher'];
 const trolls = [
-  {name:'Мохлик', image:'moss.webp', facesRight:true},
-  {name:'Сливка', image:'plum.webp', facesRight:false},
-  {name:'Облачко', image:'sky.webp', facesRight:true},
-  {name:'Персик', image:'peach.webp', facesRight:true}
+  {name:'Мохлик', image:'moss.webp', footInset:5.35, facesRight:true},
+  {name:'Сливка', image:'plum.webp', footInset:3.13, facesRight:false},
+  {name:'Облачко', image:'sky.webp', footInset:4.01, facesRight:true},
+  {name:'Персик', image:'peach.webp', footInset:2.14, facesRight:true}
 ];
 const selectedTrolls = [0, 1];
 const modeButtons = [...document.querySelectorAll('.mode')];
@@ -379,17 +368,13 @@ function renderScoreboard(lastMove) {
     const stage = get(owner === 0 ? 'troll-child' : 'troll-teacher');
     const panel = document.createElement('div');
     const activeTurn = outcome === null && player === owner;
-    panel.className = 'score-card' + (outcome === owner || activeTurn ? ' active' : '')
-      + (moveCount === 0 ? ' entering' : '');
-    const mount = document.createElement('div');
-    mount.className = 'role-sign-wrap';
+    panel.className = 'score-card' + (outcome === owner || activeTurn ? ' active' : '');
     const sign = document.createElement('img');
     sign.className = 'role-sign';
     sign.src = 'assets/' + roleSigns[owner];
     sign.alt = role;
     sign.width = 640;
-    sign.height = owner === 0 ? 120 : 122;
-    mount.append(sign);
+    sign.height = 114;
     const total = document.createElement('span');
     total.className = 'score-total' + (lastMove?.player === owner && lastMove.earned ? ' earned' : '');
     total.setAttribute('aria-label', 'Кристаллов: ' + scores[owner]);
@@ -397,9 +382,10 @@ function renderScoreboard(lastMove) {
     gem.className = scores[owner] > 0 ? 'gem' : 'gem empty';
     gem.setAttribute('aria-hidden', 'true');
     total.append(gem, document.createTextNode(String(scores[owner])));
-    panel.append(mount, total);
+    panel.append(sign, total);
     const figure = trollImage(troll, activeTurn ? 'troll-figure is-turn' : 'troll-figure', owner === 0);
     figure.alt = troll.name;
+    figure.style.setProperty('--foot-inset', troll.footInset);
     stage.replaceChildren(figure, panel);
   }
 }
