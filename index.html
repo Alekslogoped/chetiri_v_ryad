@@ -167,6 +167,13 @@ dialog::backdrop { background:#17263c75 }
   filter:drop-shadow(0 5px 4px #17240e4d);
 }
 .troll-preview.is-mirrored,.troll-figure.is-mirrored { transform:scaleX(-1) }
+.troll-figure.is-celebrating { animation:celebrate .62s ease-in-out 3; transform-origin:center bottom }
+@keyframes celebrate {
+  0%,100% { translate:0 0; scale:1 }
+  15% { scale:1.04 .95 }
+  48% { translate:0 calc(-1 * clamp(10px,4.3vw,34px)); scale:.98 1.03 }
+  78% { translate:0 0; scale:1.05 .94 }
+}
 .troll-figure.is-turn {
   filter:drop-shadow(0 0 2px #fffdf0) drop-shadow(0 0 5px #fffdf0) drop-shadow(0 0 11px var(--glow));
 }
@@ -195,7 +202,7 @@ dialog::backdrop { background:#17263c75 }
   .board { --card-height:32px }
   .big-picture { min-height:85px; margin:10px 0 }
 }
-@media(prefers-reduced-motion:reduce) { .falling { animation:none } }
+@media(prefers-reduced-motion:reduce) { .falling, .troll-figure.is-celebrating { animation:none } }
 </style>
 </head>
 <body>
@@ -367,12 +374,14 @@ function renderPlayers() {
     const stage = get(owner === 0 ? 'troll-child' : 'troll-teacher');
     const activeTurn = outcome === null && player === owner;
     const sign = document.createElement('img');
-    sign.className = 'role-sign' + (outcome === owner || activeTurn ? ' active' : '');
+    const won = outcome === owner;
+    sign.className = 'role-sign' + (won || activeTurn ? ' active' : '');
     sign.src = 'assets/' + roleSigns[owner];
     sign.alt = role;
     sign.width = 640;
     sign.height = 114;
-    const figure = trollImage(troll, activeTurn ? 'troll-figure is-turn' : 'troll-figure', owner === 0);
+    const figureClass = 'troll-figure' + (won ? ' is-celebrating' : activeTurn ? ' is-turn' : '');
+    const figure = trollImage(troll, figureClass, owner === 0);
     figure.alt = troll.name;
     figure.style.setProperty('--foot-inset', troll.footInset);
     stage.replaceChildren(figure, sign);
