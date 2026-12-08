@@ -81,15 +81,17 @@ h2 { font-size:clamp(1.25rem,3.5vw,1.8rem); letter-spacing:-.03em }
   font-size:clamp(1.12rem,3.7vw,2.1rem); overflow:hidden;
 }
 .picture.has-illustration {
-  background:#e1f5c8d9; border-color:#b9d991; box-shadow:inset 0 1px 0 #ffffffe0;
+  --picture-extra:10px;
+  align-self:end; height:calc(var(--card-height) + var(--picture-extra)); margin-inline:2px;
+  background:#e1f5c8a6; border-color:#cce6aead; box-shadow:inset 0 1px 0 #ffffff70;
 }
 .picture.has-illustration img {
-  display:block; width:100%; height:calc(var(--card-height) - 5px); padding-inline:2px;
+  display:block; width:100%; height:calc(var(--card-height) + var(--picture-extra) - 5px); padding-inline:2px;
   object-fit:contain;
 }
 .column:hover:not(:disabled) .picture.has-illustration,
 .column:focus-visible .picture.has-illustration {
-  background:#eafbd4ed; border-color:#88ad56;
+  background:#eafbd4bf; border-color:#acd482;
 }
 .picture.pair { font-size:clamp(.75rem,2.9vw,1.5rem) }
 .picture.abv { font-size:clamp(.78rem,2.3vw,1.3rem); font-weight:800; color:var(--teal) }
@@ -125,11 +127,12 @@ h2 { font-size:clamp(1.25rem,3.5vw,1.8rem); letter-spacing:-.03em }
 dialog { width:min(94vw,405px); max-height:92dvh; color:var(--ink); border:1px solid var(--line); border-radius:25px; padding:26px; text-align:center; box-shadow:0 20px 70px #15263640 }
 dialog::backdrop { background:#17263c75 }
 .big-picture { margin:16px 0 12px; display:grid; place-items:center; border-radius:19px; background:#edf7f1; min-height:140px; font-size:clamp(3.2rem,13vw,5.3rem); line-height:1.1; padding:10px; }
+#card:has(.big-picture.has-illustration) { width:min(94vw,432px) }
 .big-picture.has-illustration {
-  background:#e1f5c8cc; border:1px solid #bdd994;
+  background:#e1f5c890; border:1px solid #c4de9aab;
 }
 .big-picture.has-illustration img {
-  display:block; width:100%; height:clamp(116px,29dvh,224px); object-fit:contain;
+  display:block; width:100%; height:clamp(124px,31dvh,240px); object-fit:contain;
 }
 .big-picture.abv { font-size:3.2rem; font-weight:800; color:var(--teal) }
 .hint { min-height:36px; margin:4px 0 12px; display:flex; align-items:center; justify-content:center }
@@ -199,6 +202,7 @@ dialog::backdrop { background:#17263c75 }
   .game { grid-template-columns:minmax(53px,18%) minmax(0,1fr) minmax(53px,18%); padding-top:25px }
   .board { --card-height:27px; --card-gap:4px }
   .picture { margin-inline:1px; font-size:clamp(.72rem,3.1vw,1.25rem) }
+  .picture.has-illustration { --picture-extra:6px; margin-inline:1px }
   .picture.pair,.picture.abv { font-size:clamp(.56rem,2.15vw,.88rem) }
   .score-card { gap:2px }
   .score-total { min-width:0; font-size:.72rem; padding:1px 4px; gap:3px; border-radius:5px }
