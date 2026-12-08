@@ -22,9 +22,10 @@ button { font:inherit; color:inherit; cursor:pointer }
 button:focus-visible { outline:3px solid var(--purple); outline-offset:3px }
 button:disabled { cursor:default }
 [hidden] { display:none !important }
-main { max-width:1190px; margin:auto; padding:clamp(14px, 3.5vh, 38px) clamp(12px, 3.5vw, 38px) }
-header { display:flex; justify-content:flex-end; margin-bottom:10px }
-header:has(button[hidden]) { display:none }
+main { max-width:1250px; margin:auto; padding:clamp(14px, 3.5vh, 38px) clamp(12px, 3.5vw, 38px) }
+header { display:flex; justify-content:flex-end; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:10px }
+header:not(:has(#fullscreen:not([hidden]), .game-actions:not([hidden]))) { display:none }
+.game-actions { display:contents }
 h2,p { margin:0 }
 h2 { font-size:clamp(1.25rem,3.5vw,1.8rem); letter-spacing:-.03em }
 .panel { border:1px solid var(--line); background:#fffdf5f5; border-radius:24px; padding:clamp(15px,3vw,28px); box-shadow:0 12px 36px #34455b0e }
@@ -46,14 +47,14 @@ h2 { font-size:clamp(1.25rem,3.5vw,1.8rem); letter-spacing:-.03em }
 .primary { color:white; background:var(--teal); border-color:var(--teal) }
 .primary:hover:not(:disabled) { background:#0d564c }
 .game {
-  display:grid; grid-template-columns:minmax(0, 218px) minmax(0, 640px) minmax(0, 218px);
-  grid-template-areas:"child field teacher" "controls controls controls";
-  column-gap:clamp(4px,1.65vw,18px); row-gap:12px; align-items:center; justify-content:center;
+  position:relative; display:grid; grid-template-columns:minmax(0, 218px) minmax(0, 700px) minmax(0, 218px);
+  grid-template-areas:"child field teacher";
+  column-gap:clamp(4px,1.65vw,18px); align-items:center; justify-content:center;
+  padding-top:clamp(35px,6.5vh,65px);
 }
-#troll-child { grid-area:child }
-#troll-teacher { grid-area:teacher }
-.play { grid-area:field }
-.play { padding:clamp(6px,1.7vw,16px) }
+#troll-child { grid-area:child; --glow:#aa78ff }
+#troll-teacher { grid-area:teacher; --glow:#ffad48 }
+.play { grid-area:field; padding:clamp(6px,1.7vw,16px) }
 .board { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:clamp(3px,1vw,9px) }
 .column { display:grid; grid-template-rows:auto 1fr; gap:6px; padding:0; min-width:0; background:none; border:0; border-radius:12px }
 .picture {
@@ -67,7 +68,7 @@ h2 { font-size:clamp(1.25rem,3.5vw,1.8rem); letter-spacing:-.03em }
 .column:hover:not(:disabled) .picture, .column:focus-visible .picture { background:#d7efe5; border-color:var(--teal) }
 .column:hover:not(:disabled) .track, .column:focus-visible .track { background:#c6e6db }
 .cell {
-  display:grid; place-items:center; width:min(100%,7vh,62px); aspect-ratio:1; margin:auto;
+  display:grid; place-items:center; width:min(100%,7.5vh,68px); aspect-ratio:1; margin:auto;
   background:#fcfffd; border:1px solid #c4ddd5; border-radius:50%; box-shadow:inset 0 2px 4px #38635c16;
 }
 .token { width:100%; aspect-ratio:1; border-radius:50%; display:grid; place-items:center; line-height:1; color:white; font-weight:900; border:2px solid #fff8; font-size:clamp(.75rem,2.5vw,1.5rem); text-shadow:0 1px 3px #0004 }
@@ -76,12 +77,14 @@ h2 { font-size:clamp(1.25rem,3.5vw,1.8rem); letter-spacing:-.03em }
 .cell.winning { box-shadow:0 0 0 2px white, 0 0 0 4px #147061 }
 .falling { animation:fall .26s cubic-bezier(.45,.03,.8,1.05) both }
 @keyframes fall { from { transform:translateY(-85%); opacity:.15 } to { transform:translateY(0); opacity:1 } }
-.side { grid-area:controls; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px 16px; padding:10px 14px }
-.turn { display:flex; align-items:center; gap:10px; font-size:1.02rem; font-weight:800 }
-.turn .token { width:34px; flex:0 0 34px }
-.current-mode { color:var(--muted); font-size:.87rem }
-.side-actions { display:flex; gap:7px }
-.side-actions button { font-size:.88rem }
+.visually-hidden {
+  position:absolute; width:1px; height:1px; padding:0; overflow:hidden;
+  clip-path:inset(50%); white-space:nowrap;
+}
+.game-result {
+  position:absolute; top:0; left:50%; transform:translateX(-50%);
+  padding:4px 12px; border-radius:8px; background:#fffdf5; font-weight:800; white-space:nowrap;
+}
 dialog { width:min(94vw,405px); max-height:92dvh; color:var(--ink); border:1px solid var(--line); border-radius:25px; padding:26px; text-align:center; box-shadow:0 20px 70px #15263640 }
 dialog::backdrop { background:#17263c75 }
 .big-picture { margin:16px 0 12px; display:grid; place-items:center; border-radius:19px; background:#edf7f1; min-height:140px; font-size:clamp(3.2rem,13vw,5.3rem); line-height:1.1; padding:10px; }
@@ -114,6 +117,9 @@ dialog::backdrop { background:#17263c75 }
   object-fit:contain; object-position:center bottom;
   filter:drop-shadow(0 5px 4px #17240e4d);
 }
+.troll-figure.is-turn {
+  filter:drop-shadow(0 0 2px #fffdf0) drop-shadow(0 0 5px #fffdf0) drop-shadow(0 0 11px var(--glow));
+}
 .score-card {
   width:100%; min-width:0; display:flex; align-items:center; justify-content:space-between;
   gap:4px; padding:7px 9px; border:1px solid var(--line); border-radius:12px; background:#f8fbfa;
@@ -126,26 +132,19 @@ dialog::backdrop { background:#17263c75 }
 .gem { display:inline-block; width:.95em; height:1em; background:conic-gradient(from 42deg,#267ab6 0 16%,#64d3f5 16% 36%,#348fbf 36% 52%,#a4eafe 52% 74%,#389bd7 74% 90%,#68d9f1 90%); clip-path:polygon(50% 0,96% 28%,79% 77%,50% 100%,21% 77%,4% 28%) }
 .score-total.earned { animation:spark .48s ease-out }
 @keyframes spark { 45% { transform:scale(1.2); background:#def6ff } }
-.status { display:grid; gap:3px }
-.reward { color:var(--teal); font-size:.79rem; font-weight:800 }
-.reward:empty { display:none }
 @media(max-width:680px) {
-  .game { grid-template-columns:minmax(53px,18%) minmax(0,1fr) minmax(53px,18%); row-gap:8px }
+  header .btn { padding:6px 8px; font-size:.8rem }
+  .game { grid-template-columns:minmax(53px,18%) minmax(0,1fr) minmax(53px,18%); padding-top:25px }
   .play { border-radius:12px; padding:3px }
   .board,.column { gap:2px }
   .track { padding-inline:1px }
   .picture { min-height:30px; font-size:clamp(.83rem,3.1vw,1.25rem) }
   .picture.pair,.picture.abv { font-size:clamp(.56rem,2.15vw,.88rem) }
-  .side { padding:8px; gap:6px 9px }
   .score-card { display:grid; justify-items:center; justify-content:center; padding:4px 1px; text-align:center }
   .score-name { font-size:clamp(.58rem,2vw,.8rem) }
   .score-role { justify-content:center; font-size:clamp(.52rem,1.65vw,.69rem); gap:2px }
   .score-role .token { width:9px; flex-basis:9px; font-size:.35rem }
   .score-total { font-size:.79rem; padding:2px 4px }
-  .side-actions button { padding:6px 7px; font-size:.78rem }
-  .current-mode { font-size:.77rem }
-  .turn { font-size:.91rem }
-  .turn .token { width:28px; flex-basis:28px }
 }
 @media(max-width:480px) {
   .pickers { grid-template-columns:minmax(0,1fr); gap:10px }
@@ -162,6 +161,10 @@ dialog::backdrop { background:#17263c75 }
 <body>
 <main>
   <header>
+    <div class="game-actions" id="game-actions" hidden>
+      <button class="btn" type="button" id="undo">Отменить ход</button>
+      <button class="btn" type="button" id="new">Новая партия</button>
+    </div>
     <button class="btn" type="button" id="fullscreen" hidden>На весь экран</button>
   </header>
 
@@ -183,17 +186,8 @@ dialog::backdrop { background:#17263c75 }
     <div class="stage-player" id="troll-child" role="group" aria-label="Тролль ребёнка"></div>
     <div class="panel play"><div class="board" id="board" role="group" aria-label="Семь игровых столбцов"></div></div>
     <div class="stage-player" id="troll-teacher" role="group" aria-label="Тролль педагога"></div>
-    <aside class="panel side">
-      <div class="status" role="status">
-        <p class="turn" id="turn"></p>
-        <p class="reward" id="reward"></p>
-      </div>
-      <p class="current-mode" id="current-mode"></p>
-      <div class="side-actions">
-        <button class="btn" type="button" id="undo">Отменить ход</button>
-        <button class="btn" type="button" id="new">Новая партия</button>
-      </div>
-    </aside>
+    <p class="visually-hidden" id="turn" role="status"></p>
+    <p class="game-result" id="result" hidden></p>
   </section>
 </main>
 
@@ -280,7 +274,7 @@ function startGame() {
   pending = null;
   get('setup').hidden = true;
   get('game').hidden = false;
-  get('current-mode').textContent = modeButtons.find(button => button.dataset.mode === selectedMode).querySelector('strong').textContent;
+  get('game-actions').hidden = false;
   render(0);
 }
 
@@ -340,7 +334,8 @@ function renderScoreboard(lastMove) {
     const stage = get(owner === 0 ? 'troll-child' : 'troll-teacher');
     stage.style.setProperty('--owner', ownerColors[owner]);
     const panel = document.createElement('div');
-    panel.className = 'score-card' + (outcome === owner || (outcome === null && player === owner) ? ' active' : '');
+    const activeTurn = outcome === null && player === owner;
+    panel.className = 'score-card' + (outcome === owner || activeTurn ? ' active' : '');
     const labels = document.createElement('div');
     const roleLabel = document.createElement('span');
     const name = document.createElement('strong');
@@ -358,7 +353,8 @@ function renderScoreboard(lastMove) {
     if (scores[owner] > 0) total.append(gem);
     total.append(document.createTextNode(String(scores[owner])));
     panel.append(labels, total);
-    stage.replaceChildren(trollImage(troll, 'troll-figure'), panel);
+    const figure = trollImage(troll, activeTurn ? 'troll-figure is-turn' : 'troll-figure');
+    stage.replaceChildren(figure, panel);
   }
 }
 
@@ -392,20 +388,15 @@ function render(focusColumn, lastMove) {
     grid.append(button);
   }
   renderScoreboard(lastMove);
-  const turn = get('turn');
-  turn.replaceChildren();
-  if (outcome === 'draw') {
-    turn.textContent = 'Ничья!';
-  } else {
-    const label = outcome === null
-      ? (player === 0 ? 'Ход ребёнка' : 'Ход педагога')
-      : (outcome === 0 ? 'Ребёнок победил!' : 'Педагог победил!');
-    turn.append(token(outcome ?? player), document.createTextNode(label));
-  }
-  const reward = get('reward');
-  reward.textContent = lastMove?.earned
-    ? trolls[selectedTrolls[lastMove.player]].name + ' получает ' + (lastMove.earned === 1 ? 'кристалл' : 'кристаллы (+' + lastMove.earned + ')')
+  const result = get('result');
+  result.hidden = outcome === null;
+  result.textContent = outcome === null ? '' : outcome === 'draw' ? 'Ничья!' :
+    outcome === 0 ? 'Ребёнок победил!' : 'Педагог победил!';
+  const announcement = outcome === null ? (player === 0 ? 'Ход ребёнка' : 'Ход педагога') : result.textContent;
+  const reward = lastMove?.earned
+    ? ' ' + trolls[selectedTrolls[lastMove.player]].name + ' получает кристаллы (+' + lastMove.earned + ').'
     : '';
+  get('turn').textContent = announcement + reward;
   get('undo').disabled = history.length === 0;
   if (focusColumn !== undefined) {
     const preferred = grid.children[focusColumn];
@@ -486,6 +477,7 @@ function undo() {
 
 function showSetup() {
   get('game').hidden = true;
+  get('game-actions').hidden = true;
   get('setup').hidden = false;
   modeButtons.find(button => button.dataset.mode === selectedMode).focus();
 }
