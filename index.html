@@ -3,31 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f3f8f6">
+<meta name="theme-color" content="#344b2e">
+<link rel="preload" as="image" href="assets/forest.webp">
 <title>Игра с троллями</title>
 <style>
 :root {
   color-scheme:light;
-  --ink:#232945; --muted:#525d73; --paper:#f3f8f6; --white:#fff;
+  --ink:#232945; --muted:#525d73; --paper:#526337; --white:#fff;
   --teal:#12685d; --purple:#663fc2; --orange:#b64723; --line:#d6e4df;
   font-family: "Trebuchet MS", system-ui, sans-serif;
 }
 * { box-sizing:border-box }
 body {
   margin:0; min-height:100dvh; color:var(--ink);
-  background:radial-gradient(ellipse at 3% 0%, #dfefe9 0, transparent 48%),
-             radial-gradient(ellipse at 100% 98%, #ede6f9 0, transparent 48%), var(--paper);
+  background:var(--paper) url("assets/forest.webp") center / cover no-repeat fixed;
 }
 button { font:inherit; color:inherit; cursor:pointer }
 button:focus-visible { outline:3px solid var(--purple); outline-offset:3px }
 button:disabled { cursor:default }
 [hidden] { display:none !important }
-main { max-width:1050px; margin:auto; padding:clamp(14px, 3.5vh, 38px) clamp(12px, 3.5vw, 38px) }
+main { max-width:1190px; margin:auto; padding:clamp(14px, 3.5vh, 38px) clamp(12px, 3.5vw, 38px) }
 header { display:flex; justify-content:flex-end; margin-bottom:10px }
 header:has(button[hidden]) { display:none }
 h2,p { margin:0 }
 h2 { font-size:clamp(1.25rem,3.5vw,1.8rem); letter-spacing:-.03em }
-.panel { border:1px solid var(--line); background:var(--white); border-radius:24px; padding:clamp(15px,3vw,28px); box-shadow:0 12px 36px #34455b0e }
+.panel { border:1px solid var(--line); background:#fffdf5f5; border-radius:24px; padding:clamp(15px,3vw,28px); box-shadow:0 12px 36px #34455b0e }
 .setup { max-width:760px; margin:auto }
 .setup h2 { margin-bottom:10px }
 .setup h2:not(:first-child) { margin-top:17px }
@@ -46,7 +46,7 @@ h2 { font-size:clamp(1.25rem,3.5vw,1.8rem); letter-spacing:-.03em }
 .primary { color:white; background:var(--teal); border-color:var(--teal) }
 .primary:hover:not(:disabled) { background:#0d564c }
 .game {
-  display:grid; grid-template-columns:minmax(0, 170px) minmax(0, 640px) minmax(0, 170px);
+  display:grid; grid-template-columns:minmax(0, 218px) minmax(0, 640px) minmax(0, 218px);
   grid-template-areas:"child field teacher" "controls controls controls";
   column-gap:clamp(4px,1.65vw,18px); row-gap:12px; align-items:center; justify-content:center;
 }
@@ -91,7 +91,6 @@ dialog::backdrop { background:#17263c75 }
 .hint-button { background:none; border:0; color:var(--teal); text-decoration:underline; text-underline-offset:3px; padding:7px }
 .dialog-actions { display:flex; gap:8px; justify-content:center; flex-wrap:wrap }
 .close { position:absolute; top:6px; right:8px; background:none; border:0; font-size:1.5rem; line-height:1.1; padding:6px; color:var(--muted) }
-/* Troll portraits stay in the file and scale with their cards. */
 .pickers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px }
 .picker { min-width:0 }
 .picker-title { display:flex; align-items:center; gap:7px; font-weight:800; margin-bottom:7px }
@@ -103,71 +102,17 @@ dialog::backdrop { background:#17263c75 }
 }
 .troll-option[aria-pressed=true] { border-color:var(--teal); background:#e6f5ed; box-shadow:inset 0 0 0 1px var(--teal) }
 .troll-option:disabled { opacity:.45 }
-.troll { width:2.75em; height:2.8em; position:relative; flex:none; display:block; font-size:clamp(.77rem,2.4vw,1.25rem); isolation:isolate }
-.troll .ears { position:absolute; inset:43% 0 24% }
-.ears::before,.ears::after {
-  content:""; position:absolute; width:29%; height:62%; top:18%;
-  border-radius:20% 75% 52% 70%; background:var(--skin); box-shadow:inset 0 .075em .07em #fff6;
+.troll-preview {
+  display:block; width:100%; max-width:62px; height:clamp(42px,8vh,64px);
+  object-fit:contain; object-position:center bottom;
 }
-.ears::before { left:0; transform:rotate(20deg) }
-.ears::after { right:0; transform:scaleX(-1) rotate(20deg) }
-.troll .face {
-  position:absolute; inset:35% 14% 6%; border-radius:44% 45% 48% 48%;
-  background:radial-gradient(ellipse at 20% 62%,var(--cheek) 0 10%,transparent 13%),
-             radial-gradient(ellipse at 80% 62%,var(--cheek) 0 10%,transparent 13%), var(--skin);
-  box-shadow:inset 0 -.16em .12em #0002, inset 0 .12em .12em #fff7;
+.stage-player {
+  display:grid; justify-items:center; align-self:end; gap:4px; min-width:0;
 }
-.troll .face::before {
-  content:""; position:absolute; inset:32% 19% 37%;
-  background:radial-gradient(circle at 24% 52%,#272844 0 11%,transparent 13%),
-             radial-gradient(circle at 76% 52%,#272844 0 11%,transparent 13%),
-             radial-gradient(ellipse at 24% 50%,white 0 22%,transparent 24%),
-             radial-gradient(ellipse at 76% 50%,white 0 22%,transparent 24%);
-}
-.troll .face::after {
-  content:""; position:absolute; inset:66% 38% 19%; border-bottom:.1em solid #49304f; border-radius:50%;
-}
-.troll .hair {
-  position:absolute; inset:1% 8% 48%; background:linear-gradient(135deg,var(--shine),var(--hair) 69%);
-  clip-path:var(--tuft); filter:drop-shadow(0 .1em .06em #0003);
-}
-.moss { --skin:#b6dc93; --cheek:#e5a488; --hair:#298956; --shine:#a9e484; --tuft:polygon(9% 88%,5% 51%,25% 60%,19% 16%,46% 41%,56% 0,74% 36%,98% 18%,87% 88%,62% 65%,37% 100%) }
-.plum { --skin:#eea5c8; --cheek:#d973a5; --hair:#9b41a4; --shine:#f7a1ec; --tuft:polygon(7% 89%,7% 49%,18% 21%,39% 25%,57% 0,76% 17%,95% 34%,88% 94%,70% 91%,55% 59%,40% 87%) }
-.sky { --skin:#a4d8f2; --cheek:#bc9be6; --hair:#3462bc; --shine:#9ce1ff; --tuft:polygon(4% 94%,7% 47%,31% 49%,14% 20%,49% 27%,76% 0,70% 35%,95% 19%,84% 89%,64% 69%,47% 91%,27% 72%) }
-.peach { --skin:#ffd09d; --cheek:#f39c89; --hair:#d76334; --shine:#ffcf67; --tuft:polygon(6% 92%,7% 53%,19% 28%,35% 31%,44% 3%,66% 12%,80% 31%,94% 29%,92% 77%,79% 93%,59% 65%,45% 91%,28% 76%) }
-.stage-player { display:grid; align-content:center; justify-items:center; gap:2px; min-width:0 }
 .troll-figure {
-  display:block; position:relative; isolation:isolate; width:95%; max-width:160px;
-  aspect-ratio:5/7; font-size:1rem;
-}
-.troll-figure .troll { position:absolute; z-index:3; top:2%; left:2%; width:96%; height:55%; font-size:clamp(.7rem,2.2vw,1.8rem) }
-.troll-figure::after {
-  content:""; position:absolute; z-index:-1; bottom:2%; left:9%; width:82%; height:7%;
-  border-radius:50%; background:#34455b22;
-}
-.troll-figure .arms,.troll-figure .legs { position:absolute; inset:0 }
-.arms::before,.arms::after,.legs::before,.legs::after { content:""; position:absolute }
-.arms::before,.arms::after {
-  top:55%; width:18%; height:27%; border-radius:45% 45% 49% 49%;
-  background:linear-gradient(145deg,#fff5,transparent 58%),var(--skin);
-  box-shadow:inset 0 -.1em .12em #0002;
-}
-.arms::before { left:18%; transform:rotate(24deg) }
-.arms::after { right:18%; transform:rotate(-24deg) }
-.legs::before,.legs::after {
-  top:76%; height:20%; width:19%; border-radius:28% 28% 29% 29%;
-  background:linear-gradient(var(--skin) 54%,#41415b 54% 95%,#323449 95%);
-}
-.legs::before { left:29%; transform:rotate(6deg) }
-.legs::after { right:29%; transform:rotate(-6deg) }
-.tunic {
-  position:absolute; z-index:1; top:50%; left:26%; width:48%; height:31%;
-  background:linear-gradient(150deg,#fff6,transparent 52%),var(--owner);
-  border-radius:43% 43% 26% 26%; box-shadow:inset 0 -.12em .22em #0003;
-}
-.tunic::before {
-  content:""; display:block; position:absolute; top:32%; left:35%; width:30%; aspect-ratio:1;
-  background:#fff9; clip-path:polygon(50% 0,62% 37%,100% 50%,62% 63%,50% 100%,38% 63%,0 50%,38% 37%);
+  display:block; width:100%; height:auto; max-height:min(49vh,278px); aspect-ratio:4/5;
+  object-fit:contain; object-position:center bottom;
+  filter:drop-shadow(0 5px 4px #17240e4d);
 }
 .score-card {
   width:100%; min-width:0; display:flex; align-items:center; justify-content:space-between;
@@ -204,7 +149,6 @@ dialog::backdrop { background:#17263c75 }
 }
 @media(max-width:480px) {
   .pickers { grid-template-columns:minmax(0,1fr); gap:10px }
-  .troll-option .troll { font-size:1.04rem }
 }
 @media(max-height:550px) and (min-width:681px) {
   header { margin-bottom:6px }
@@ -304,10 +248,10 @@ const players = ['Ребёнок','Педагог'];
 const colors = ['child','teacher'];
 const ownerColors = ['#663fc2','#a13b19'];
 const trolls = [
-  {name:'Мохлик', style:'moss'},
-  {name:'Сливка', style:'plum'},
-  {name:'Облачко', style:'sky'},
-  {name:'Персик', style:'peach'}
+  {name:'Мохлик', image:'moss.webp'},
+  {name:'Сливка', image:'plum.webp'},
+  {name:'Облачко', image:'sky.webp'},
+  {name:'Персик', image:'peach.webp'}
 ];
 const selectedTrolls = [0, 1];
 const symbols = ['✿','✦'];
@@ -348,16 +292,14 @@ function token(owner, falling = false) {
   return span;
 }
 
-function portrait(troll) {
-  const avatar = document.createElement('span');
-  avatar.className = 'troll ' + troll.style;
-  avatar.setAttribute('aria-hidden', 'true');
-  for (const part of ['ears','face','hair']) {
-    const layer = document.createElement('span');
-    layer.className = part;
-    avatar.append(layer);
-  }
-  return avatar;
+function trollImage(troll, className) {
+  const image = document.createElement('img');
+  image.className = className;
+  image.src = 'assets/' + troll.image;
+  image.alt = '';
+  image.width = 480;
+  image.height = 600;
+  return image;
 }
 
 function renderPickers() {
@@ -378,7 +320,7 @@ function renderPickers() {
       button.className = 'troll-option';
       button.setAttribute('aria-pressed', selectedTrolls[owner] === index);
       button.disabled = selectedTrolls[1 - owner] === index;
-      button.append(portrait(troll), document.createTextNode(troll.name));
+      button.append(trollImage(troll, 'troll-preview'), document.createTextNode(troll.name));
       button.addEventListener('click', () => {
         selectedTrolls[owner] = index;
         renderPickers()[owner].children[index].focus();
@@ -390,19 +332,6 @@ function renderPickers() {
   });
   pickers.replaceChildren(...groups);
   return groups.map(group => group.lastElementChild);
-}
-
-function trollFigure(troll) {
-  const figure = document.createElement('div');
-  figure.className = 'troll-figure ' + troll.style;
-  figure.setAttribute('aria-hidden', 'true');
-  for (const part of ['legs','arms','tunic']) {
-    const layer = document.createElement('span');
-    layer.className = part;
-    figure.append(layer);
-  }
-  figure.append(portrait(troll));
-  return figure;
 }
 
 function renderScoreboard(lastMove) {
@@ -429,7 +358,7 @@ function renderScoreboard(lastMove) {
     if (scores[owner] > 0) total.append(gem);
     total.append(document.createTextNode(String(scores[owner])));
     panel.append(labels, total);
-    stage.replaceChildren(trollFigure(troll), panel);
+    stage.replaceChildren(trollImage(troll, 'troll-figure'), panel);
   }
 }
 
