@@ -80,6 +80,17 @@ h2 { font-size:clamp(1.25rem,3.5vw,1.8rem); letter-spacing:-.03em }
   border-radius:clamp(6px,1.3vw,12px); background:#fff8e8; line-height:1.1;
   font-size:clamp(1.12rem,3.7vw,2.1rem); overflow:hidden;
 }
+.picture.has-illustration {
+  background:#e1f5c8d9; border-color:#b9d991; box-shadow:inset 0 1px 0 #ffffffe0;
+}
+.picture.has-illustration img {
+  display:block; width:100%; height:calc(var(--card-height) - 5px); padding-inline:2px;
+  object-fit:contain;
+}
+.column:hover:not(:disabled) .picture.has-illustration,
+.column:focus-visible .picture.has-illustration {
+  background:#eafbd4ed; border-color:#88ad56;
+}
 .picture.pair { font-size:clamp(.75rem,2.9vw,1.5rem) }
 .picture.abv { font-size:clamp(.78rem,2.3vw,1.3rem); font-weight:800; color:var(--teal) }
 .column:hover:not(:disabled) .picture, .column:focus-visible .picture { background:#ffebc2; border-color:#88511b }
@@ -114,6 +125,12 @@ h2 { font-size:clamp(1.25rem,3.5vw,1.8rem); letter-spacing:-.03em }
 dialog { width:min(94vw,405px); max-height:92dvh; color:var(--ink); border:1px solid var(--line); border-radius:25px; padding:26px; text-align:center; box-shadow:0 20px 70px #15263640 }
 dialog::backdrop { background:#17263c75 }
 .big-picture { margin:16px 0 12px; display:grid; place-items:center; border-radius:19px; background:#edf7f1; min-height:140px; font-size:clamp(3.2rem,13vw,5.3rem); line-height:1.1; padding:10px; }
+.big-picture.has-illustration {
+  background:#e1f5c8cc; border:1px solid #bdd994;
+}
+.big-picture.has-illustration img {
+  display:block; width:100%; height:clamp(116px,29dvh,224px); object-fit:contain;
+}
 .big-picture.abv { font-size:3.2rem; font-weight:800; color:var(--teal) }
 .hint { min-height:36px; margin:4px 0 12px; display:flex; align-items:center; justify-content:center }
 .hint-word { font-size:clamp(1.15rem,5.6vw,1.62rem); font-weight:800 }
@@ -250,9 +267,9 @@ dialog::backdrop { background:#17263c75 }
 <script>
 const sets = {
   start: [
-    ['зонт','☂️'], ['заяц','🐇'], ['за́мок','🏰'], ['замо́к','🔒'],
-    ['зуб','🦷'], ['закат','🌇'], ['завод','🏭'], ['зубр','🦬'],
-    ['завтрак','🍳'], ['золото','🪙'], ['закладка','🔖'], ['зомби','🧟']
+    ['зонт','☂️','zont'], ['заяц','🐇','zayats'], ['за́мок','🏰','castle'], ['замо́к','🔒','lock'],
+    ['зуб','🦷','zub'], ['закат','🌇','zakat'], ['завод','🏭','zavod'], ['зубр','🦬','zubr'],
+    ['завтрак','🍳','zavtrak'], ['золото','🪙','zoloto'], ['закладка','🔖','zakladka'], ['зомби','🧟','zombi']
   ],
   middle: [
     ['коза','🐐'], ['ваза','🏺'], ['язык','👅'], ['глаза','👀'],
@@ -390,6 +407,20 @@ function renderScoreboard(lastMove) {
   }
 }
 
+function renderPicture(container, card) {
+  const [, symbol, art] = card;
+  container.classList.toggle('has-illustration', Boolean(art));
+  container.classList.toggle('abv', symbol === 'АБВ');
+  if (!art) {
+    container.textContent = symbol;
+    return;
+  }
+  const image = document.createElement('img');
+  image.src = 'assets/words/z-initial/' + art + '.webp';
+  image.alt = '';
+  container.replaceChildren(image);
+}
+
 function render(focusColumn, lastMove) {
   const grid = get('board');
   grid.replaceChildren();
@@ -402,9 +433,9 @@ function render(focusColumn, lastMove) {
     button.addEventListener('click', () => openCard(c));
 
     const picture = document.createElement('span');
-    picture.className = 'picture' + (selectedMode === 'phrase' ? ' pair' : '') + (cards[c][1] === 'АБВ' ? ' abv' : '');
+    picture.className = 'picture' + (selectedMode === 'phrase' ? ' pair' : '');
     picture.setAttribute('aria-hidden', 'true');
-    picture.textContent = cards[c][1];
+    renderPicture(picture, cards[c]);
 
     const track = document.createElement('span');
     track.className = 'track';
@@ -439,10 +470,9 @@ function render(focusColumn, lastMove) {
 
 function openCard(column) {
   pending = column;
-  const [word, picture] = cards[column];
+  const [word] = cards[column];
   get('card-title').textContent = selectedMode === 'phrase' ? 'Скажи словосочетание' : 'Назови картинку';
-  get('card-picture').textContent = picture;
-  get('card-picture').classList.toggle('abv', picture === 'АБВ');
+  renderPicture(get('card-picture'), cards[column]);
   get('hint-word').textContent = word;
   get('hint-word').hidden = true;
   get('hint').hidden = false;
