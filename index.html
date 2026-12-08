@@ -215,7 +215,7 @@ dialog::backdrop { background:#17263c75 }
     <h2 id="setup-title">Выберите задания</h2>
     <div class="modes" role="group" aria-label="Набор заданий">
       <button class="mode" type="button" data-mode="start" aria-pressed="true"><strong>В начале слова</strong><span>зонт, заяц</span></button>
-      <button class="mode" type="button" data-mode="middle" aria-pressed="false"><strong>В середине слова</strong><span>коза, роза</span></button>
+      <button class="mode" type="button" data-mode="middle" aria-pressed="false"><strong>В середине слова</strong><span>коза, берёза</span></button>
       <button class="mode" type="button" data-mode="cluster" aria-pressed="false"><strong>В стечении согласных</strong><span>змея, гнездо</span></button>
       <button class="mode" type="button" data-mode="phrase" aria-pressed="false"><strong>Словосочетания</strong><span>зубная щётка, золотая звезда</span></button>
     </div>
@@ -257,14 +257,23 @@ dialog::backdrop { background:#17263c75 }
 <script>
 const sets = {
   start: [
-    ['зонт','☂️','zont'], ['заяц','🐇','zayats'], ['за́мок','🏰','castle'], ['замо́к','🔒','lock'],
-    ['зуб','🦷','zub'], ['закат','🌇','zakat'], ['завод','🏭','zavod'], ['зубр','🦬','zubr'],
-    ['завтрак','🍳','zavtrak'], ['золото','🪙','zoloto'], ['закладка','🔖','zakladka'], ['зомби','🧟','zombi']
+    ['зонт','☂️', 'z-initial/zont'], ['заяц','🐇', 'z-initial/zayats'], ['за́мок','🏰', 'z-initial/castle'], ['замо́к','🔒', 'z-initial/lock'],
+    ['зуб','🦷', 'z-initial/zub'], ['закат','🌇', 'z-initial/zakat'], ['завод','🏭', 'z-initial/zavod'], ['зубр','🦬', 'z-initial/zubr'],
+    ['завтрак','🍳', 'z-initial/zavtrak'], ['золото','🪙', 'z-initial/zoloto'], ['закладка','🔖', 'z-initial/zakladka'], ['зомби','🧟', 'z-initial/zombi']
   ],
   middle: [
-    ['коза','🐐'], ['ваза','🏺'], ['язык','👅'], ['глаза','👀'],
-    ['пазл','🧩'], ['кукуруза','🌽'], ['медуза','🪼'], ['бизон','🦬'],
-    ['динозавр','🦖'], ['гроза','⛈️'], ['роза','🌹'], ['пузырь','🫧']
+    ['коза','','z-middle/koza'],
+    ['ваза','','z-middle/vaza'],
+    ['медуза','','z-middle/meduza'],
+    ['мимоза','','z-middle/mimoza'],
+    ['берёза','','z-middle/beryoza'],
+    ['газон','','z-middle/gazon'],
+    ['мозаика','','z-middle/mozaika'],
+    ['грузовик','','z-middle/gruzovik'],
+    ['фазан','','z-middle/fazan'],
+    ['узор','','z-middle/uzor'],
+    ['казан','','z-middle/kazan'],
+    ['музыкант','','z-middle/muzykant']
   ],
   cluster: [
     ['звезда','⭐'], ['звонок','🔔'], ['змея','🐍'], ['здание','🏢'],
@@ -397,7 +406,7 @@ function renderPicture(container, card) {
     return;
   }
   const image = document.createElement('img');
-  image.src = 'assets/words/z-initial/' + art + '.webp';
+  image.src = 'assets/words/' + art + '.webp';
   image.alt = '';
   container.replaceChildren(image);
 }
