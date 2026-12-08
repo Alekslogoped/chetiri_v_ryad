@@ -157,6 +157,7 @@ dialog::backdrop { background:#17263c75 }
 }
 .stage-player {
   display:grid; justify-items:center; align-self:center; min-width:0;
+  translate:0 calc(-1 * clamp(24px,4.2vh,42px));
 }
 .troll-figure {
   position:relative; z-index:1; display:block;
@@ -169,43 +170,21 @@ dialog::backdrop { background:#17263c75 }
 .troll-figure.is-turn {
   filter:drop-shadow(0 0 2px #fffdf0) drop-shadow(0 0 5px #fffdf0) drop-shadow(0 0 11px var(--glow));
 }
-.score-card {
-  display:grid; justify-items:center; width:100%; min-width:0; gap:4px;
-  color:#fff3d8;
-}
 .role-sign {
   display:block; width:100%; height:auto;
   filter:drop-shadow(0 2px 3px #301b1485);
 }
-.score-card.active .role-sign {
+.role-sign.active {
   filter:drop-shadow(0 2px 3px #301b1485) drop-shadow(0 0 4px #ffdc927d);
 }
-.score-total {
-  display:flex; flex:none; align-items:center; justify-content:center; gap:5px; min-width:45px;
-  padding:5px 7px; border:1px solid #eab87969; border-radius:8px;
-  background:#47291c; box-shadow:inset 0 1px 3px #23130c99,0 2px 3px #26140875;
-  font-weight:900; font-variant-numeric:tabular-nums;
-}
-.gem {
-  display:inline-block; width:.95em; height:1em;
-  background:conic-gradient(from 42deg,#267ab6 0 16%,#64d3f5 16% 36%,#348fbf 36% 52%,#a4eafe 52% 74%,#389bd7 74% 90%,#68d9f1 90%);
-  clip-path:polygon(50% 0,96% 28%,79% 77%,50% 100%,21% 77%,4% 28%);
-}
-.gem.empty {
-  background:conic-gradient(from 42deg,#976444 0 16%,#b78559 16% 36%,#966545 36% 52%,#d4a977 52% 74%,#9f6e4e 74% 90%,#b48563 90%);
-  opacity:.75;
-}
-.score-total.earned { animation:spark .48s ease-out }
-@keyframes spark { 45% { transform:scale(1.16); box-shadow:0 0 8px #8ee9ff, inset 0 0 8px #8ee9ff85 } }
 @media(max-width:680px) {
   header .btn { padding:6px 8px; font-size:.8rem }
+  .stage-player { translate:0 -16px }
   .game { grid-template-columns:minmax(53px,18%) minmax(0,1fr) minmax(53px,18%); padding-top:25px }
   .board { --card-height:27px; --card-gap:4px }
   .picture { margin-inline:1px; font-size:clamp(.72rem,3.1vw,1.25rem) }
   .picture.has-illustration { --picture-extra:6px; margin-inline:1px }
   .picture.pair,.picture.abv { font-size:clamp(.56rem,2.15vw,.88rem) }
-  .score-card { gap:2px }
-  .score-total { min-width:0; font-size:.72rem; padding:1px 4px; gap:3px; border-radius:5px }
 }
 @media(max-width:480px) {
   .pickers { grid-template-columns:minmax(0,1fr); gap:10px }
@@ -216,7 +195,7 @@ dialog::backdrop { background:#17263c75 }
   .board { --card-height:32px }
   .big-picture { min-height:85px; margin:10px 0 }
 }
-@media(prefers-reduced-motion:reduce) { .falling, .score-total.earned { animation:none } }
+@media(prefers-reduced-motion:reduce) { .falling { animation:none } }
 </style>
 </head>
 <body>
@@ -235,7 +214,7 @@ dialog::backdrop { background:#17263c75 }
     </div>
     <h2>Выберите троллей</h2>
     <div class="pickers" id="pickers"></div>
-    <p class="setup-note">Выберите столбец, произнесите задание и опустите фишку. За каждую новую линию из четырёх своих фишек тролль получает кристалл. Когда поле заполнится, победит тот, у кого кристаллов больше.</p>
+    <p class="setup-note">Выберите столбец, назовите картинку и опустите фишку. Побеждает тот, кто первым соберёт четыре свои фишки подряд по горизонтали, вертикали или диагонали.</p>
     <button class="btn primary" type="button" id="start">Начать игру</button>
   </section>
 
@@ -307,7 +286,7 @@ const trolls = [
 const selectedTrolls = [0, 1];
 const modeButtons = [...document.querySelectorAll('.mode')];
 let selectedMode = 'start';
-let field, cards, queue, moveCount, player, outcome, winning, pending, scores;
+let field, cards, queue, moveCount, player, outcome, winning, pending;
 
 function shuffled(items) {
   const copy = [...items];
@@ -323,7 +302,6 @@ function startGame() {
   cards = queue.splice(0, columns);
   field = Array.from({length: columns}, () => Array(rows).fill(null));
   moveCount = 0;
-  scores = [0, 0];
   player = 0;
   outcome = null;
   winning = new Set();
@@ -383,31 +361,21 @@ function renderPickers() {
   return groups.map(group => group.lastElementChild);
 }
 
-function renderScoreboard(lastMove) {
+function renderPlayers() {
   for (const [owner, role] of players.entries()) {
     const troll = trolls[selectedTrolls[owner]];
     const stage = get(owner === 0 ? 'troll-child' : 'troll-teacher');
-    const panel = document.createElement('div');
     const activeTurn = outcome === null && player === owner;
-    panel.className = 'score-card' + (outcome === owner || activeTurn ? ' active' : '');
     const sign = document.createElement('img');
-    sign.className = 'role-sign';
+    sign.className = 'role-sign' + (outcome === owner || activeTurn ? ' active' : '');
     sign.src = 'assets/' + roleSigns[owner];
     sign.alt = role;
     sign.width = 640;
     sign.height = 114;
-    const total = document.createElement('span');
-    total.className = 'score-total' + (lastMove?.player === owner && lastMove.earned ? ' earned' : '');
-    total.setAttribute('aria-label', 'Кристаллов: ' + scores[owner]);
-    const gem = document.createElement('span');
-    gem.className = scores[owner] > 0 ? 'gem' : 'gem empty';
-    gem.setAttribute('aria-hidden', 'true');
-    total.append(gem, document.createTextNode(String(scores[owner])));
-    panel.append(sign, total);
     const figure = trollImage(troll, activeTurn ? 'troll-figure is-turn' : 'troll-figure', owner === 0);
     figure.alt = troll.name;
     figure.style.setProperty('--foot-inset', troll.footInset);
-    stage.replaceChildren(figure, panel);
+    stage.replaceChildren(figure, sign);
   }
 }
 
@@ -455,16 +423,13 @@ function render(focusColumn, lastMove) {
     button.append(picture, track);
     grid.append(button);
   }
-  renderScoreboard(lastMove);
+  renderPlayers();
   const result = get('result');
   result.hidden = outcome === null;
   result.textContent = outcome === null ? '' : outcome === 'draw' ? 'Ничья!' :
     outcome === 0 ? 'Ученик победил!' : 'Педагог победил!';
   const announcement = outcome === null ? (player === 0 ? 'Ход ученика' : 'Ход педагога') : result.textContent;
-  const reward = lastMove?.earned
-    ? ' ' + trolls[selectedTrolls[lastMove.player]].name + ' получает кристаллы (+' + lastMove.earned + ').'
-    : '';
-  get('turn').textContent = announcement + reward;
+  get('turn').textContent = announcement;
   if (focusColumn !== undefined) {
     const preferred = grid.children[focusColumn];
     const next = preferred && !preferred.disabled ? preferred : grid.querySelector('button:not(:disabled)');
@@ -484,9 +449,8 @@ function openCard(column) {
   get('hint').focus();
 }
 
-function findNewLines(column, row, owner) {
+function findWinningCells(column, row, owner) {
   const cells = new Set();
-  let earned = 0;
   for (const [dc, dr] of [[1,0],[0,1],[1,1],[1,-1]]) {
     // Every new four-cell line includes the piece that just landed.
     for (let offset = 0; offset < 4; offset++) {
@@ -497,13 +461,10 @@ function findNewLines(column, row, owner) {
         if (field[c]?.[r] !== owner) break;
         line.push(c * rows + r);
       }
-      if (line.length === 4) {
-        earned++;
-        line.forEach(cell => cells.add(cell));
-      }
+      if (line.length === 4) line.forEach(cell => cells.add(cell));
     }
   }
-  return {cells, earned};
+  return cells;
 }
 
 function drop() {
@@ -516,17 +477,17 @@ function drop() {
   moveCount++;
   const owner = player;
   field[column][row] = owner;
-  queue.push(cards[column]);
-  cards[column] = queue.shift();
-  const {cells, earned} = findNewLines(column, row, owner);
-  winning = cells;
-  scores[owner] += earned;
-  if (moveCount === columns * rows) {
-    outcome = scores[0] === scores[1] ? 'draw' : Number(scores[1] > scores[0]);
+  winning = findWinningCells(column, row, owner);
+  if (winning.size) {
+    outcome = owner;
+  } else if (moveCount === columns * rows) {
+    outcome = 'draw';
   } else {
+    queue.push(cards[column]);
+    cards[column] = queue.shift();
     player = 1 - player;
   }
-  render(column, {column, row, player: owner, earned});
+  render(column, {column, row});
 }
 
 function showSetup() {
