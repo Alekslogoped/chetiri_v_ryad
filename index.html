@@ -1,1 +1,617 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f3f8f6">
+<title>Игра с троллями</title>
+<style>
+:root {
+  color-scheme:light;
+  --ink:#232945; --muted:#525d73; --paper:#f3f8f6; --white:#fff;
+  --teal:#12685d; --purple:#663fc2; --orange:#b64723; --line:#d6e4df;
+  font-family: "Trebuchet MS", system-ui, sans-serif;
+}
+* { box-sizing:border-box }
+body {
+  margin:0; min-height:100dvh; color:var(--ink);
+  background:radial-gradient(ellipse at 3% 0%, #dfefe9 0, transparent 48%),
+             radial-gradient(ellipse at 100% 98%, #ede6f9 0, transparent 48%), var(--paper);
+}
+button { font:inherit; color:inherit; cursor:pointer }
+button:focus-visible { outline:3px solid var(--purple); outline-offset:3px }
+button:disabled { cursor:default }
+[hidden] { display:none !important }
+main { max-width:1050px; margin:auto; padding:clamp(14px, 3.5vh, 38px) clamp(12px, 3.5vw, 38px) }
+header { display:flex; justify-content:flex-end; margin-bottom:10px }
+header:has(button[hidden]) { display:none }
+h2,p { margin:0 }
+h2 { font-size:clamp(1.25rem,3.5vw,1.8rem); letter-spacing:-.03em }
+.panel { border:1px solid var(--line); background:var(--white); border-radius:24px; padding:clamp(15px,3vw,28px); box-shadow:0 12px 36px #34455b0e }
+.setup { max-width:760px; margin:auto }
+.setup h2 { margin-bottom:10px }
+.setup h2:not(:first-child) { margin-top:17px }
+.modes { display:grid; grid-template-columns:1fr 1fr; gap:10px }
+.mode {
+  display:flex; flex-direction:column; gap:4px; text-align:left; padding:9px 12px; border:1px solid var(--line);
+  border-radius:15px; background:#f8fbfa; min-height:57px; justify-content:center;
+}
+.mode strong { font-size:clamp(.9rem,3.3vw,1.08rem) }
+.mode span { color:var(--muted); font-size:.87rem }
+.mode[aria-pressed=true] { border-color:var(--teal); background:#e7f5ed; box-shadow:inset 0 0 0 1px var(--teal) }
+.setup-note { font-size:.95rem; line-height:1.5; color:var(--muted); margin:18px 0 }
+.btn { border:1px solid var(--line); border-radius:12px; padding:.68rem .92rem; background:white; font-weight:700 }
+.btn:hover:not(:disabled) { background:#eef6f3 }
+.btn:disabled { opacity:.48 }
+.primary { color:white; background:var(--teal); border-color:var(--teal) }
+.primary:hover:not(:disabled) { background:#0d564c }
+.game {
+  display:grid; grid-template-columns:minmax(0, 170px) minmax(0, 640px) minmax(0, 170px);
+  grid-template-areas:"child field teacher" "controls controls controls";
+  column-gap:clamp(4px,1.65vw,18px); row-gap:12px; align-items:center; justify-content:center;
+}
+#troll-child { grid-area:child }
+#troll-teacher { grid-area:teacher }
+.play { grid-area:field }
+.play { padding:clamp(6px,1.7vw,16px) }
+.board { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:clamp(3px,1vw,9px) }
+.column { display:grid; grid-template-rows:auto 1fr; gap:6px; padding:0; min-width:0; background:none; border:0; border-radius:12px }
+.picture {
+  display:grid; place-items:center; min-height:clamp(36px,7vh,66px); border:1px solid #c9dfd9;
+  border-radius:clamp(6px,1.3vw,12px); background:#f1faf6; line-height:1.1;
+  font-size:clamp(1.12rem,3.7vw,2.1rem); overflow:hidden;
+}
+.picture.pair { font-size:clamp(.75rem,2.9vw,1.5rem) }
+.picture.abv { font-size:clamp(.78rem,2.3vw,1.3rem); font-weight:800; color:var(--teal) }
+.track { display:grid; gap:clamp(3px,.75vh,8px); padding:clamp(3px,.85vw,8px); background:#e1f0eb; border-radius:clamp(8px,1.5vw,16px) }
+.column:hover:not(:disabled) .picture, .column:focus-visible .picture { background:#d7efe5; border-color:var(--teal) }
+.column:hover:not(:disabled) .track, .column:focus-visible .track { background:#c6e6db }
+.cell {
+  display:grid; place-items:center; width:min(100%,7vh,62px); aspect-ratio:1; margin:auto;
+  background:#fcfffd; border:1px solid #c4ddd5; border-radius:50%; box-shadow:inset 0 2px 4px #38635c16;
+}
+.token { width:100%; aspect-ratio:1; border-radius:50%; display:grid; place-items:center; line-height:1; color:white; font-weight:900; border:2px solid #fff8; font-size:clamp(.75rem,2.5vw,1.5rem); text-shadow:0 1px 3px #0004 }
+.child { background:radial-gradient(circle at 34% 24%, #a380f0, var(--purple) 71%) }
+.teacher { background:radial-gradient(circle at 34% 24%, #ffab69, var(--orange) 74%) }
+.cell.winning { box-shadow:0 0 0 2px white, 0 0 0 4px #147061 }
+.falling { animation:fall .26s cubic-bezier(.45,.03,.8,1.05) both }
+@keyframes fall { from { transform:translateY(-85%); opacity:.15 } to { transform:translateY(0); opacity:1 } }
+.side { grid-area:controls; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px 16px; padding:10px 14px }
+.turn { display:flex; align-items:center; gap:10px; font-size:1.02rem; font-weight:800 }
+.turn .token { width:34px; flex:0 0 34px }
+.current-mode { color:var(--muted); font-size:.87rem }
+.side-actions { display:flex; gap:7px }
+.side-actions button { font-size:.88rem }
+dialog { width:min(94vw,405px); max-height:92dvh; color:var(--ink); border:1px solid var(--line); border-radius:25px; padding:26px; text-align:center; box-shadow:0 20px 70px #15263640 }
+dialog::backdrop { background:#17263c75 }
+.big-picture { margin:16px 0 12px; display:grid; place-items:center; border-radius:19px; background:#edf7f1; min-height:140px; font-size:clamp(3.2rem,13vw,5.3rem); line-height:1.1; padding:10px; }
+.big-picture.abv { font-size:3.2rem; font-weight:800; color:var(--teal) }
+.hint { min-height:36px; margin:4px 0 12px; display:flex; align-items:center; justify-content:center }
+.hint-word { font-size:clamp(1.15rem,5.6vw,1.62rem); font-weight:800 }
+.hint-button { background:none; border:0; color:var(--teal); text-decoration:underline; text-underline-offset:3px; padding:7px }
+.dialog-actions { display:flex; gap:8px; justify-content:center; flex-wrap:wrap }
+.close { position:absolute; top:6px; right:8px; background:none; border:0; font-size:1.5rem; line-height:1.1; padding:6px; color:var(--muted) }
+/* Troll portraits stay in the file and scale with their cards. */
+.pickers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px }
+.picker { min-width:0 }
+.picker-title { display:flex; align-items:center; gap:7px; font-weight:800; margin-bottom:7px }
+.picker-title .token { width:19px; flex:0 0 19px; font-size:.69rem }
+.troll-options { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px }
+.troll-option {
+  border:1px solid var(--line); background:#f8fbfa; border-radius:11px; padding:4px 1px 5px;
+  min-width:0; display:grid; justify-items:center; font-size:.69rem; font-weight:800;
+}
+.troll-option[aria-pressed=true] { border-color:var(--teal); background:#e6f5ed; box-shadow:inset 0 0 0 1px var(--teal) }
+.troll-option:disabled { opacity:.45 }
+.troll { width:2.75em; height:2.8em; position:relative; flex:none; display:block; font-size:clamp(.77rem,2.4vw,1.25rem); isolation:isolate }
+.troll .ears { position:absolute; inset:43% 0 24% }
+.ears::before,.ears::after {
+  content:""; position:absolute; width:29%; height:62%; top:18%;
+  border-radius:20% 75% 52% 70%; background:var(--skin); box-shadow:inset 0 .075em .07em #fff6;
+}
+.ears::before { left:0; transform:rotate(20deg) }
+.ears::after { right:0; transform:scaleX(-1) rotate(20deg) }
+.troll .face {
+  position:absolute; inset:35% 14% 6%; border-radius:44% 45% 48% 48%;
+  background:radial-gradient(ellipse at 20% 62%,var(--cheek) 0 10%,transparent 13%),
+             radial-gradient(ellipse at 80% 62%,var(--cheek) 0 10%,transparent 13%), var(--skin);
+  box-shadow:inset 0 -.16em .12em #0002, inset 0 .12em .12em #fff7;
+}
+.troll .face::before {
+  content:""; position:absolute; inset:32% 19% 37%;
+  background:radial-gradient(circle at 24% 52%,#272844 0 11%,transparent 13%),
+             radial-gradient(circle at 76% 52%,#272844 0 11%,transparent 13%),
+             radial-gradient(ellipse at 24% 50%,white 0 22%,transparent 24%),
+             radial-gradient(ellipse at 76% 50%,white 0 22%,transparent 24%);
+}
+.troll .face::after {
+  content:""; position:absolute; inset:66% 38% 19%; border-bottom:.1em solid #49304f; border-radius:50%;
+}
+.troll .hair {
+  position:absolute; inset:1% 8% 48%; background:linear-gradient(135deg,var(--shine),var(--hair) 69%);
+  clip-path:var(--tuft); filter:drop-shadow(0 .1em .06em #0003);
+}
+.moss { --skin:#b6dc93; --cheek:#e5a488; --hair:#298956; --shine:#a9e484; --tuft:polygon(9% 88%,5% 51%,25% 60%,19% 16%,46% 41%,56% 0,74% 36%,98% 18%,87% 88%,62% 65%,37% 100%) }
+.plum { --skin:#eea5c8; --cheek:#d973a5; --hair:#9b41a4; --shine:#f7a1ec; --tuft:polygon(7% 89%,7% 49%,18% 21%,39% 25%,57% 0,76% 17%,95% 34%,88% 94%,70% 91%,55% 59%,40% 87%) }
+.sky { --skin:#a4d8f2; --cheek:#bc9be6; --hair:#3462bc; --shine:#9ce1ff; --tuft:polygon(4% 94%,7% 47%,31% 49%,14% 20%,49% 27%,76% 0,70% 35%,95% 19%,84% 89%,64% 69%,47% 91%,27% 72%) }
+.peach { --skin:#ffd09d; --cheek:#f39c89; --hair:#d76334; --shine:#ffcf67; --tuft:polygon(6% 92%,7% 53%,19% 28%,35% 31%,44% 3%,66% 12%,80% 31%,94% 29%,92% 77%,79% 93%,59% 65%,45% 91%,28% 76%) }
+.stage-player { display:grid; align-content:center; justify-items:center; gap:2px; min-width:0 }
+.troll-figure {
+  display:block; position:relative; isolation:isolate; width:95%; max-width:160px;
+  aspect-ratio:5/7; font-size:1rem;
+}
+.troll-figure .troll { position:absolute; z-index:3; top:2%; left:2%; width:96%; height:55%; font-size:clamp(.7rem,2.2vw,1.8rem) }
+.troll-figure::after {
+  content:""; position:absolute; z-index:-1; bottom:2%; left:9%; width:82%; height:7%;
+  border-radius:50%; background:#34455b22;
+}
+.troll-figure .arms,.troll-figure .legs { position:absolute; inset:0 }
+.arms::before,.arms::after,.legs::before,.legs::after { content:""; position:absolute }
+.arms::before,.arms::after {
+  top:55%; width:18%; height:27%; border-radius:45% 45% 49% 49%;
+  background:linear-gradient(145deg,#fff5,transparent 58%),var(--skin);
+  box-shadow:inset 0 -.1em .12em #0002;
+}
+.arms::before { left:18%; transform:rotate(24deg) }
+.arms::after { right:18%; transform:rotate(-24deg) }
+.legs::before,.legs::after {
+  top:76%; height:20%; width:19%; border-radius:28% 28% 29% 29%;
+  background:linear-gradient(var(--skin) 54%,#41415b 54% 95%,#323449 95%);
+}
+.legs::before { left:29%; transform:rotate(6deg) }
+.legs::after { right:29%; transform:rotate(-6deg) }
+.tunic {
+  position:absolute; z-index:1; top:50%; left:26%; width:48%; height:31%;
+  background:linear-gradient(150deg,#fff6,transparent 52%),var(--owner);
+  border-radius:43% 43% 26% 26%; box-shadow:inset 0 -.12em .22em #0003;
+}
+.tunic::before {
+  content:""; display:block; position:absolute; top:32%; left:35%; width:30%; aspect-ratio:1;
+  background:#fff9; clip-path:polygon(50% 0,62% 37%,100% 50%,62% 63%,50% 100%,38% 63%,0 50%,38% 37%);
+}
+.score-card {
+  width:100%; min-width:0; display:flex; align-items:center; justify-content:space-between;
+  gap:4px; padding:7px 9px; border:1px solid var(--line); border-radius:12px; background:#f8fbfa;
+}
+.score-card.active { border-color:var(--owner); box-shadow:inset 0 0 0 1px var(--owner) }
+.score-role { display:flex; align-items:center; gap:4px; font-size:.76rem; color:var(--muted) }
+.score-role .token { width:13px; flex:0 0 13px; font-size:.55rem; border-width:1px }
+.score-name { display:block; color:var(--owner); font-size:.92rem; line-height:1.22 }
+.score-total { display:flex; align-items:center; gap:3px; padding:3px 4px; border-radius:8px; background:white; font-weight:900; font-variant-numeric:tabular-nums }
+.gem { display:inline-block; width:.95em; height:1em; background:conic-gradient(from 42deg,#267ab6 0 16%,#64d3f5 16% 36%,#348fbf 36% 52%,#a4eafe 52% 74%,#389bd7 74% 90%,#68d9f1 90%); clip-path:polygon(50% 0,96% 28%,79% 77%,50% 100%,21% 77%,4% 28%) }
+.score-total.earned { animation:spark .48s ease-out }
+@keyframes spark { 45% { transform:scale(1.2); background:#def6ff } }
+.status { display:grid; gap:3px }
+.reward { color:var(--teal); font-size:.79rem; font-weight:800 }
+.reward:empty { display:none }
+@media(max-width:680px) {
+  .game { grid-template-columns:minmax(53px,18%) minmax(0,1fr) minmax(53px,18%); row-gap:8px }
+  .play { border-radius:12px; padding:3px }
+  .board,.column { gap:2px }
+  .track { padding-inline:1px }
+  .picture { min-height:30px; font-size:clamp(.83rem,3.1vw,1.25rem) }
+  .picture.pair,.picture.abv { font-size:clamp(.56rem,2.15vw,.88rem) }
+  .side { padding:8px; gap:6px 9px }
+  .score-card { display:grid; justify-items:center; justify-content:center; padding:4px 1px; text-align:center }
+  .score-name { font-size:clamp(.58rem,2vw,.8rem) }
+  .score-role { justify-content:center; font-size:clamp(.52rem,1.65vw,.69rem); gap:2px }
+  .score-role .token { width:9px; flex-basis:9px; font-size:.35rem }
+  .score-total { font-size:.79rem; padding:2px 4px }
+  .side-actions button { padding:6px 7px; font-size:.78rem }
+  .current-mode { font-size:.77rem }
+  .turn { font-size:.91rem }
+  .turn .token { width:28px; flex-basis:28px }
+}
+@media(max-width:480px) {
+  .pickers { grid-template-columns:minmax(0,1fr); gap:10px }
+  .troll-option .troll { font-size:1.04rem }
+}
+@media(max-height:550px) and (min-width:681px) {
+  header { margin-bottom:6px }
+  main { padding-top:7px; padding-bottom:7px }
+  .play { padding:6px }
+  .big-picture { min-height:85px; margin:10px 0 }
+}
+@media(prefers-reduced-motion:reduce) { .falling, .score-total.earned { animation:none } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <button class="btn" type="button" id="fullscreen" hidden>На весь экран</button>
+  </header>
 
+  <section class="panel setup" id="setup" aria-labelledby="setup-title">
+    <h2 id="setup-title">Выберите задания</h2>
+    <div class="modes" role="group" aria-label="Набор заданий">
+      <button class="mode" type="button" data-mode="start" aria-pressed="true"><strong>В начале слова</strong><span>зонт, заяц</span></button>
+      <button class="mode" type="button" data-mode="middle" aria-pressed="false"><strong>В середине слова</strong><span>коза, роза</span></button>
+      <button class="mode" type="button" data-mode="cluster" aria-pressed="false"><strong>В стечении согласных</strong><span>змея, гнездо</span></button>
+      <button class="mode" type="button" data-mode="phrase" aria-pressed="false"><strong>Словосочетания</strong><span>зубная щётка, золотая звезда</span></button>
+    </div>
+    <h2>Выберите троллей</h2>
+    <div class="pickers" id="pickers"></div>
+    <p class="setup-note">Выберите столбец, произнесите задание и опустите фишку. За каждую новую линию из четырёх своих фишек тролль получает кристалл. Когда поле заполнится, победит тот, у кого кристаллов больше.</p>
+    <button class="btn primary" type="button" id="start">Начать игру</button>
+  </section>
+
+  <section class="game" id="game" aria-label="Игровое поле" hidden>
+    <div class="stage-player" id="troll-child" role="group" aria-label="Тролль ребёнка"></div>
+    <div class="panel play"><div class="board" id="board" role="group" aria-label="Семь игровых столбцов"></div></div>
+    <div class="stage-player" id="troll-teacher" role="group" aria-label="Тролль педагога"></div>
+    <aside class="panel side">
+      <div class="status" role="status">
+        <p class="turn" id="turn"></p>
+        <p class="reward" id="reward"></p>
+      </div>
+      <p class="current-mode" id="current-mode"></p>
+      <div class="side-actions">
+        <button class="btn" type="button" id="undo">Отменить ход</button>
+        <button class="btn" type="button" id="new">Новая партия</button>
+      </div>
+    </aside>
+  </section>
+</main>
+
+<dialog id="card" aria-labelledby="card-title">
+  <button class="close" type="button" id="close" aria-label="Закрыть карточку">×</button>
+  <h2 id="card-title">Назови картинку</h2>
+  <div class="big-picture" id="card-picture" aria-hidden="true"></div>
+  <div class="hint">
+    <button type="button" class="hint-button" id="hint">Показать подсказку</button>
+    <p id="hint-word" class="hint-word" aria-live="polite" hidden></p>
+  </div>
+  <div class="dialog-actions"><button class="btn primary" type="button" id="drop">Опустить фишку</button></div>
+</dialog>
+
+<dialog id="restart" aria-labelledby="restart-title">
+  <h2 id="restart-title">Начать новую партию?</h2>
+  <p class="setup-note">Текущая партия завершится.</p>
+  <div class="dialog-actions">
+    <button class="btn" id="continue" type="button">Продолжить игру</button>
+    <button class="btn primary" id="confirm" type="button">Выбрать задания</button>
+  </div>
+</dialog>
+
+<script>
+const sets = {
+  start: [
+    ['зонт','☂️'], ['заяц','🐇'], ['за́мок','🏰'], ['замо́к','🔒'],
+    ['зуб','🦷'], ['закат','🌇'], ['завод','🏭'], ['зубр','🦬'],
+    ['завтрак','🍳'], ['золото','🪙'], ['закладка','🔖'], ['зомби','🧟']
+  ],
+  middle: [
+    ['коза','🐐'], ['ваза','🏺'], ['язык','👅'], ['глаза','👀'],
+    ['пазл','🧩'], ['кукуруза','🌽'], ['медуза','🪼'], ['бизон','🦬'],
+    ['динозавр','🦖'], ['гроза','⛈️'], ['роза','🌹'], ['пузырь','🫧']
+  ],
+  cluster: [
+    ['звезда','⭐'], ['звонок','🔔'], ['змея','🐍'], ['здание','🏢'],
+    ['гнездо','🪺'], ['избушка','🛖'], ['азбука','АБВ'], ['значок','🏅'],
+    ['знак','🛑'], ['знамя','🚩'], ['злость','😠'], ['зрачок','👁️']
+  ],
+  phrase: [
+    ['красный зонт','☂️🔴'], ['белый заяц','🐇⚪'], ['зубная щётка','🪥🦷'],
+    ['золотая звезда','⭐🪙'], ['красная роза','🌹'], ['золотая монета','🪙'],
+    ['спелая кукуруза','🌽'], ['горячий завтрак','🍳♨️'], ['яркая звезда','🌟'],
+    ['громкий звонок','🔔🔊'], ['птичье гнездо','🐦🪺'], ['длинная змея','🐍📏']
+  ]
+};
+const get = id => document.getElementById(id);
+const rows = 6;
+const columns = 7;
+const players = ['Ребёнок','Педагог'];
+const colors = ['child','teacher'];
+const ownerColors = ['#663fc2','#a13b19'];
+const trolls = [
+  {name:'Мохлик', style:'moss'},
+  {name:'Сливка', style:'plum'},
+  {name:'Облачко', style:'sky'},
+  {name:'Персик', style:'peach'}
+];
+const selectedTrolls = [0, 1];
+const symbols = ['✿','✦'];
+const modeButtons = [...document.querySelectorAll('.mode')];
+let selectedMode = 'start';
+let field, cards, queue, history, player, outcome, winning, pending, scores;
+
+function shuffled(items) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function startGame() {
+  queue = shuffled(sets[selectedMode]);
+  cards = queue.splice(0, columns);
+  field = Array.from({length: columns}, () => Array(rows).fill(null));
+  history = [];
+  scores = [0, 0];
+  player = 0;
+  outcome = null;
+  winning = new Set();
+  pending = null;
+  get('setup').hidden = true;
+  get('game').hidden = false;
+  get('current-mode').textContent = modeButtons.find(button => button.dataset.mode === selectedMode).querySelector('strong').textContent;
+  render(0);
+}
+
+function token(owner, falling = false) {
+  const span = document.createElement('span');
+  span.className = 'token ' + colors[owner] + (falling ? ' falling' : '');
+  span.textContent = symbols[owner];
+  span.setAttribute('aria-hidden', 'true');
+  return span;
+}
+
+function portrait(troll) {
+  const avatar = document.createElement('span');
+  avatar.className = 'troll ' + troll.style;
+  avatar.setAttribute('aria-hidden', 'true');
+  for (const part of ['ears','face','hair']) {
+    const layer = document.createElement('span');
+    layer.className = part;
+    avatar.append(layer);
+  }
+  return avatar;
+}
+
+function renderPickers() {
+  const pickers = get('pickers');
+  const groups = players.map((role, owner) => {
+    const group = document.createElement('div');
+    group.className = 'picker';
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', role);
+    const title = document.createElement('p');
+    title.className = 'picker-title';
+    title.append(token(owner), document.createTextNode(role));
+    const options = document.createElement('div');
+    options.className = 'troll-options';
+    for (const [index, troll] of trolls.entries()) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'troll-option';
+      button.setAttribute('aria-pressed', selectedTrolls[owner] === index);
+      button.disabled = selectedTrolls[1 - owner] === index;
+      button.append(portrait(troll), document.createTextNode(troll.name));
+      button.addEventListener('click', () => {
+        selectedTrolls[owner] = index;
+        renderPickers()[owner].children[index].focus();
+      });
+      options.append(button);
+    }
+    group.append(title, options);
+    return group;
+  });
+  pickers.replaceChildren(...groups);
+  return groups.map(group => group.lastElementChild);
+}
+
+function trollFigure(troll) {
+  const figure = document.createElement('div');
+  figure.className = 'troll-figure ' + troll.style;
+  figure.setAttribute('aria-hidden', 'true');
+  for (const part of ['legs','arms','tunic']) {
+    const layer = document.createElement('span');
+    layer.className = part;
+    figure.append(layer);
+  }
+  figure.append(portrait(troll));
+  return figure;
+}
+
+function renderScoreboard(lastMove) {
+  for (const [owner, role] of players.entries()) {
+    const troll = trolls[selectedTrolls[owner]];
+    const stage = get(owner === 0 ? 'troll-child' : 'troll-teacher');
+    stage.style.setProperty('--owner', ownerColors[owner]);
+    const panel = document.createElement('div');
+    panel.className = 'score-card' + (outcome === owner || (outcome === null && player === owner) ? ' active' : '');
+    const labels = document.createElement('div');
+    const roleLabel = document.createElement('span');
+    const name = document.createElement('strong');
+    roleLabel.className = 'score-role';
+    name.className = 'score-name';
+    roleLabel.append(token(owner), document.createTextNode(role));
+    name.textContent = troll.name;
+    labels.append(roleLabel, name);
+    const total = document.createElement('span');
+    total.className = 'score-total' + (lastMove?.player === owner && lastMove.earned ? ' earned' : '');
+    total.setAttribute('aria-label', 'Кристаллов: ' + scores[owner]);
+    const gem = document.createElement('span');
+    gem.className = 'gem';
+    gem.setAttribute('aria-hidden', 'true');
+    if (scores[owner] > 0) total.append(gem);
+    total.append(document.createTextNode(String(scores[owner])));
+    panel.append(labels, total);
+    stage.replaceChildren(trollFigure(troll), panel);
+  }
+}
+
+function render(focusColumn, lastMove) {
+  const grid = get('board');
+  grid.replaceChildren();
+  for (let c = 0; c < columns; c++) {
+    const button = document.createElement('button');
+    button.className = 'column';
+    button.type = 'button';
+    button.disabled = outcome !== null || field[c][0] !== null;
+    button.setAttribute('aria-label', 'Столбец ' + (c + 1) + ', фишек: ' + field[c].filter(owner => owner !== null).length);
+    button.addEventListener('click', () => openCard(c));
+
+    const picture = document.createElement('span');
+    picture.className = 'picture' + (selectedMode === 'phrase' ? ' pair' : '') + (cards[c][1] === 'АБВ' ? ' abv' : '');
+    picture.setAttribute('aria-hidden', 'true');
+    picture.textContent = cards[c][1];
+
+    const track = document.createElement('span');
+    track.className = 'track';
+    track.setAttribute('aria-hidden', 'true');
+    for (let r = 0; r < rows; r++) {
+      const cell = document.createElement('span');
+      cell.className = 'cell' + (winning.has(c * rows + r) ? ' winning' : '');
+      const owner = field[c][r];
+      if (owner !== null) cell.append(token(owner, lastMove?.column === c && lastMove.row === r));
+      track.append(cell);
+    }
+    button.append(picture, track);
+    grid.append(button);
+  }
+  renderScoreboard(lastMove);
+  const turn = get('turn');
+  turn.replaceChildren();
+  if (outcome === 'draw') {
+    turn.textContent = 'Ничья!';
+  } else {
+    const label = outcome === null
+      ? (player === 0 ? 'Ход ребёнка' : 'Ход педагога')
+      : (outcome === 0 ? 'Ребёнок победил!' : 'Педагог победил!');
+    turn.append(token(outcome ?? player), document.createTextNode(label));
+  }
+  const reward = get('reward');
+  reward.textContent = lastMove?.earned
+    ? trolls[selectedTrolls[lastMove.player]].name + ' получает ' + (lastMove.earned === 1 ? 'кристалл' : 'кристаллы (+' + lastMove.earned + ')')
+    : '';
+  get('undo').disabled = history.length === 0;
+  if (focusColumn !== undefined) {
+    const preferred = grid.children[focusColumn];
+    const next = preferred && !preferred.disabled ? preferred : grid.querySelector('button:not(:disabled)');
+    (next ?? get('new')).focus({preventScroll:true});
+  }
+}
+
+function openCard(column) {
+  pending = column;
+  const [word, picture] = cards[column];
+  get('card-title').textContent = selectedMode === 'phrase' ? 'Скажи словосочетание' : 'Назови картинку';
+  get('card-picture').textContent = picture;
+  get('card-picture').classList.toggle('abv', picture === 'АБВ');
+  get('hint-word').textContent = word;
+  get('hint-word').hidden = true;
+  get('hint').hidden = false;
+  get('card').showModal();
+  get('hint').focus();
+}
+
+function findNewLines(column, row, owner) {
+  const cells = new Set();
+  let earned = 0;
+  for (const [dc, dr] of [[1,0],[0,1],[1,1],[1,-1]]) {
+    // Every new four-cell line includes the piece that just landed.
+    for (let offset = 0; offset < 4; offset++) {
+      const line = [];
+      for (let step = -offset; step < 4 - offset; step++) {
+        const c = column + step * dc;
+        const r = row + step * dr;
+        if (field[c]?.[r] !== owner) break;
+        line.push(c * rows + r);
+      }
+      if (line.length === 4) {
+        earned++;
+        line.forEach(cell => cells.add(cell));
+      }
+    }
+  }
+  return {cells, earned};
+}
+
+function drop() {
+  if (pending === null || !get('card').open || outcome !== null) return;
+  const column = pending;
+  const row = field[column].lastIndexOf(null);
+  if (row < 0) return;
+  const move = {column, row, player, cards:[...cards], queue:[...queue], previousHighlight:winning};
+  pending = null;
+  get('card').close();
+  history.push(move);
+  field[column][row] = player;
+  queue.push(cards[column]);
+  cards[column] = queue.shift();
+  const {cells, earned} = findNewLines(column, row, player);
+  winning = cells;
+  move.earned = earned;
+  scores[player] += earned;
+  if (history.length === columns * rows) {
+    outcome = scores[0] === scores[1] ? 'draw' : Number(scores[1] > scores[0]);
+  } else {
+    player = 1 - player;
+  }
+  render(column, move);
+}
+
+function undo() {
+  const move = history.pop();
+  if (!move) return;
+  field[move.column][move.row] = null;
+  ({player, cards, queue} = move);
+  outcome = null;
+  scores[player] -= move.earned;
+  winning = move.previousHighlight;
+  render(move.column);
+}
+
+function showSetup() {
+  get('game').hidden = true;
+  get('setup').hidden = false;
+  modeButtons.find(button => button.dataset.mode === selectedMode).focus();
+}
+
+get('board').addEventListener('keydown', event => {
+  const step = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
+  if (!step) return;
+  const buttons = [...get('board').querySelectorAll('button:not(:disabled)')];
+  const position = buttons.indexOf(event.target);
+  if (position < 0) return;
+  event.preventDefault();
+  buttons[(position + step + buttons.length) % buttons.length].focus();
+});
+for (const button of modeButtons) {
+  button.addEventListener('click', () => {
+    selectedMode = button.dataset.mode;
+    modeButtons.forEach(option => option.setAttribute('aria-pressed', option === button));
+  });
+}
+renderPickers();
+get('start').addEventListener('click', startGame);
+get('drop').addEventListener('click', drop);
+get('undo').addEventListener('click', undo);
+get('close').addEventListener('click', () => get('card').close());
+get('hint').addEventListener('click', () => {
+  get('hint-word').hidden = false;
+  get('hint').hidden = true;
+  get('drop').focus();
+});
+get('card').addEventListener('close', () => {
+  if (!get('card').open) pending = null;
+});
+get('new').addEventListener('click', () => {
+  if (history.length && outcome === null) get('restart').showModal();
+  else showSetup();
+});
+get('continue').addEventListener('click', () => get('restart').close());
+get('confirm').addEventListener('click', () => {
+  get('restart').close();
+  showSetup();
+});
+if (document.fullscreenEnabled) {
+  get('fullscreen').hidden = false;
+  get('fullscreen').addEventListener('click', async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch {
+      get('fullscreen').hidden = true;
+    }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    get('fullscreen').textContent = document.fullscreenElement ? 'Выйти из полноэкранного режима' : 'На весь экран';
+  });
+}
+</script>
+</body>
+</html>
