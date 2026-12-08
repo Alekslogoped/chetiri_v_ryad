@@ -142,28 +142,62 @@ dialog::backdrop { background:#17263c75 }
   filter:drop-shadow(0 0 2px #fffdf0) drop-shadow(0 0 5px #fffdf0) drop-shadow(0 0 11px var(--glow));
 }
 .score-card {
-  width:100%; min-width:0; display:flex; align-items:center; justify-content:space-between;
-  gap:4px; padding:7px 9px; border:1px solid var(--line); border-radius:12px; background:#f8fbfa;
+  position:relative; width:min(100%,204px); min-width:0; display:flex;
+  align-items:center; justify-content:space-between; gap:9px; padding:8px 10px 8px 13px;
+  border:1px solid #a26a37; border-radius:14px 11px 14px 11px;
+  color:#fff3d8;
+  background:
+    repeating-linear-gradient(174deg,#f3c5800d 0 1px,transparent 1px 5px),
+    radial-gradient(ellipse at 16% 0%,#865026 0,transparent 70%),
+    linear-gradient(169deg,#66391f,#452516 85%);
+  box-shadow:inset 0 1px 2px #ffd78a82,inset 0 -3px 0 #28160d5e,0 3px 7px #27170fb0;
 }
-.score-card.active { border-color:var(--owner); box-shadow:inset 0 0 0 1px var(--owner) }
-.score-role { display:flex; align-items:center; gap:4px; font-size:.76rem; color:var(--muted) }
-.score-role .token { width:13px; flex:0 0 13px; font-size:.55rem; border-width:1px }
-.score-name { display:block; color:var(--owner); font-size:.92rem; line-height:1.22 }
-.score-total { display:flex; align-items:center; gap:3px; padding:3px 4px; border-radius:8px; background:white; font-weight:900; font-variant-numeric:tabular-nums }
-.gem { display:inline-block; width:.95em; height:1em; background:conic-gradient(from 42deg,#267ab6 0 16%,#64d3f5 16% 36%,#348fbf 36% 52%,#a4eafe 52% 74%,#389bd7 74% 90%,#68d9f1 90%); clip-path:polygon(50% 0,96% 28%,79% 77%,50% 100%,21% 77%,4% 28%) }
+.score-card::before {
+  content:""; position:absolute; inset:4px; pointer-events:none;
+  border:1px solid #edbd7838; border-radius:10px 8px 10px 8px;
+}
+.score-card.active {
+  border-color:#efbc76;
+  box-shadow:inset 0 1px 2px #ffd78ab0,inset 0 -3px 0 #28160d5e,0 3px 7px #27170fb0,0 0 10px #ffdd8145;
+}
+.score-role {
+  display:flex; align-items:center; gap:4px; margin-top:2px;
+  font-size:.71rem; line-height:1.15; color:#e8c7a0;
+}
+.score-role .token { width:13px; flex:0 0 13px; font-size:.53rem; border-width:1px }
+.score-name {
+  display:block; font-family:Georgia,serif; font-size:clamp(.93rem,1.48vw,1.2rem);
+  line-height:1.08; letter-spacing:.01em; text-shadow:0 1px 2px #321609;
+}
+.score-total {
+  display:flex; flex:none; align-items:center; justify-content:center; gap:5px; min-width:45px;
+  padding:5px 7px; border:1px solid #eab87969; border-radius:8px;
+  background:#321b12b8; box-shadow:inset 0 1px 3px #23130c99;
+  font-weight:900; font-variant-numeric:tabular-nums;
+}
+.gem {
+  display:inline-block; width:.95em; height:1em;
+  background:conic-gradient(from 42deg,#267ab6 0 16%,#64d3f5 16% 36%,#348fbf 36% 52%,#a4eafe 52% 74%,#389bd7 74% 90%,#68d9f1 90%);
+  clip-path:polygon(50% 0,96% 28%,79% 77%,50% 100%,21% 77%,4% 28%);
+}
+.gem.empty {
+  background:conic-gradient(from 42deg,#976444 0 16%,#b78559 16% 36%,#966545 36% 52%,#d4a977 52% 74%,#9f6e4e 74% 90%,#b48563 90%);
+  opacity:.75;
+}
 .score-total.earned { animation:spark .48s ease-out }
-@keyframes spark { 45% { transform:scale(1.2); background:#def6ff } }
+@keyframes spark { 45% { transform:scale(1.16); box-shadow:0 0 8px #8ee9ff, inset 0 0 8px #8ee9ff85 } }
 @media(max-width:680px) {
   header .btn { padding:6px 8px; font-size:.8rem }
   .game { grid-template-columns:minmax(53px,18%) minmax(0,1fr) minmax(53px,18%); padding-top:25px }
   .board { --card-height:27px; --card-gap:4px }
   .picture { margin-inline:1px; font-size:clamp(.72rem,3.1vw,1.25rem) }
   .picture.pair,.picture.abv { font-size:clamp(.56rem,2.15vw,.88rem) }
-  .score-card { display:grid; justify-items:center; justify-content:center; padding:4px 1px; text-align:center }
-  .score-name { font-size:clamp(.58rem,2vw,.8rem) }
-  .score-role { justify-content:center; font-size:clamp(.52rem,1.65vw,.69rem); gap:2px }
+  .score-card { display:grid; justify-items:center; justify-content:center; gap:3px; padding:5px 2px; text-align:center }
+  .score-card::before { inset:2px; border-radius:8px }
+  .score-name { font-size:clamp(.63rem,2.1vw,.9rem) }
+  .score-role { justify-content:center; margin-top:1px; font-size:clamp(.52rem,1.65vw,.69rem); gap:2px }
   .score-role .token { width:9px; flex-basis:9px; font-size:.35rem }
-  .score-total { font-size:.79rem; padding:2px 4px }
+  .score-total { min-width:0; font-size:.72rem; padding:1px 4px; gap:3px; border-radius:5px }
 }
 @media(max-width:480px) {
   .pickers { grid-template-columns:minmax(0,1fr); gap:10px }
@@ -259,7 +293,6 @@ const rows = 6;
 const columns = 7;
 const players = ['Ребёнок','Педагог'];
 const colors = ['child','teacher'];
-const ownerColors = ['#663fc2','#a13b19'];
 const trolls = [
   {name:'Мохлик', image:'moss.webp'},
   {name:'Сливка', image:'plum.webp'},
@@ -351,7 +384,6 @@ function renderScoreboard(lastMove) {
   for (const [owner, role] of players.entries()) {
     const troll = trolls[selectedTrolls[owner]];
     const stage = get(owner === 0 ? 'troll-child' : 'troll-teacher');
-    stage.style.setProperty('--owner', ownerColors[owner]);
     const panel = document.createElement('div');
     const activeTurn = outcome === null && player === owner;
     panel.className = 'score-card' + (outcome === owner || activeTurn ? ' active' : '');
@@ -362,15 +394,14 @@ function renderScoreboard(lastMove) {
     name.className = 'score-name';
     roleLabel.append(token(owner), document.createTextNode(role));
     name.textContent = troll.name;
-    labels.append(roleLabel, name);
+    labels.append(name, roleLabel);
     const total = document.createElement('span');
     total.className = 'score-total' + (lastMove?.player === owner && lastMove.earned ? ' earned' : '');
     total.setAttribute('aria-label', 'Кристаллов: ' + scores[owner]);
     const gem = document.createElement('span');
-    gem.className = 'gem';
+    gem.className = scores[owner] > 0 ? 'gem' : 'gem empty';
     gem.setAttribute('aria-hidden', 'true');
-    if (scores[owner] > 0) total.append(gem);
-    total.append(document.createTextNode(String(scores[owner])));
+    total.append(gem, document.createTextNode(String(scores[owner])));
     panel.append(labels, total);
     const figure = trollImage(troll, activeTurn ? 'troll-figure is-turn' : 'troll-figure');
     stage.replaceChildren(figure, panel);
