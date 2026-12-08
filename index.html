@@ -26,8 +26,6 @@ button:disabled { cursor:default }
 [hidden] { display:none !important }
 main { max-width:1250px; margin:auto; padding:clamp(14px, 3.5vh, 38px) clamp(12px, 3.5vw, 38px) }
 header { display:flex; justify-content:flex-end; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:10px }
-header:not(:has(#fullscreen:not([hidden]), .game-actions:not([hidden]))) { display:none }
-.game-actions { display:contents }
 h2,p { margin:0 }
 h2 { font-size:clamp(1.25rem,3.5vw,1.8rem); letter-spacing:-.03em }
 .panel { border:1px solid var(--line); background:#fffdf5f5; border-radius:24px; padding:clamp(15px,3vw,28px); box-shadow:0 12px 36px #34455b0e }
@@ -136,13 +134,14 @@ dialog::backdrop { background:#17263c75 }
   object-fit:contain; object-position:center bottom;
 }
 .stage-player {
-  display:grid; justify-items:center; align-self:end; gap:4px; min-width:0;
+  display:grid; justify-items:center; align-self:center; gap:clamp(9px,1.6vh,15px); min-width:0;
 }
 .troll-figure {
   display:block; width:100%; height:auto; max-height:min(49vh,278px); aspect-ratio:4/5;
   object-fit:contain; object-position:center bottom;
   filter:drop-shadow(0 5px 4px #17240e4d);
 }
+.troll-preview.is-mirrored,.troll-figure.is-mirrored { transform:scaleX(-1) }
 .troll-figure.is-turn {
   filter:drop-shadow(0 0 2px #fffdf0) drop-shadow(0 0 5px #fffdf0) drop-shadow(0 0 11px var(--glow));
 }
@@ -218,12 +217,8 @@ dialog::backdrop { background:#17263c75 }
 </head>
 <body>
 <main>
-  <header>
-    <div class="game-actions" id="game-actions" hidden>
-      <button class="btn" type="button" id="undo">Отменить ход</button>
-      <button class="btn" type="button" id="new">Новая партия</button>
-    </div>
-    <button class="btn" type="button" id="fullscreen" hidden>На весь экран</button>
+  <header id="game-actions" hidden>
+    <button class="btn" type="button" id="new">Новая партия</button>
   </header>
 
   <section class="panel setup" id="setup" aria-labelledby="setup-title">
@@ -299,15 +294,15 @@ const columns = 7;
 const players = ['Ребёнок','Педагог'];
 const colors = ['child','teacher'];
 const trolls = [
-  {name:'Мохлик', image:'moss.webp'},
-  {name:'Сливка', image:'plum.webp'},
-  {name:'Облачко', image:'sky.webp'},
-  {name:'Персик', image:'peach.webp'}
+  {name:'Мохлик', image:'moss.webp', facesRight:true},
+  {name:'Сливка', image:'plum.webp', facesRight:false},
+  {name:'Облачко', image:'sky.webp', facesRight:true},
+  {name:'Персик', image:'peach.webp', facesRight:true}
 ];
 const selectedTrolls = [0, 1];
 const modeButtons = [...document.querySelectorAll('.mode')];
 let selectedMode = 'start';
-let field, cards, queue, history, player, outcome, winning, pending, scores;
+let field, cards, queue, moveCount, player, outcome, winning, pending, scores;
 
 function shuffled(items) {
   const copy = [...items];
@@ -322,7 +317,7 @@ function startGame() {
   queue = shuffled(sets[selectedMode]);
   cards = queue.splice(0, columns);
   field = Array.from({length: columns}, () => Array(rows).fill(null));
-  history = [];
+  moveCount = 0;
   scores = [0, 0];
   player = 0;
   outcome = null;
@@ -341,9 +336,9 @@ function token(owner, falling = false) {
   return span;
 }
 
-function trollImage(troll, className) {
+function trollImage(troll, className, faceRight) {
   const image = document.createElement('img');
-  image.className = className;
+  image.className = className + (troll.facesRight === faceRight ? '' : ' is-mirrored');
   image.src = 'assets/' + troll.image;
   image.alt = '';
   image.width = 480;
@@ -369,7 +364,7 @@ function renderPickers() {
       button.className = 'troll-option';
       button.setAttribute('aria-pressed', selectedTrolls[owner] === index);
       button.disabled = selectedTrolls[1 - owner] === index;
-      button.append(trollImage(troll, 'troll-preview'), document.createTextNode(troll.name));
+      button.append(trollImage(troll, 'troll-preview', owner === 0), document.createTextNode(troll.name));
       button.addEventListener('click', () => {
         selectedTrolls[owner] = index;
         renderPickers()[owner].children[index].focus();
@@ -406,7 +401,7 @@ function renderScoreboard(lastMove) {
     gem.setAttribute('aria-hidden', 'true');
     total.append(gem, document.createTextNode(String(scores[owner])));
     panel.append(labels, total);
-    const figure = trollImage(troll, activeTurn ? 'troll-figure is-turn' : 'troll-figure');
+    const figure = trollImage(troll, activeTurn ? 'troll-figure is-turn' : 'troll-figure', owner === 0);
     stage.replaceChildren(figure, panel);
   }
 }
@@ -451,7 +446,6 @@ function render(focusColumn, lastMove) {
     ? ' ' + trolls[selectedTrolls[lastMove.player]].name + ' получает кристаллы (+' + lastMove.earned + ').'
     : '';
   get('turn').textContent = announcement + reward;
-  get('undo').disabled = history.length === 0;
   if (focusColumn !== undefined) {
     const preferred = grid.children[focusColumn];
     const next = preferred && !preferred.disabled ? preferred : grid.querySelector('button:not(:disabled)');
@@ -499,34 +493,22 @@ function drop() {
   const column = pending;
   const row = field[column].lastIndexOf(null);
   if (row < 0) return;
-  const move = {column, row, player, cards:[...cards], queue:[...queue], previousHighlight:winning};
   pending = null;
   get('card').close();
-  history.push(move);
-  field[column][row] = player;
+  moveCount++;
+  const owner = player;
+  field[column][row] = owner;
   queue.push(cards[column]);
   cards[column] = queue.shift();
-  const {cells, earned} = findNewLines(column, row, player);
+  const {cells, earned} = findNewLines(column, row, owner);
   winning = cells;
-  move.earned = earned;
-  scores[player] += earned;
-  if (history.length === columns * rows) {
+  scores[owner] += earned;
+  if (moveCount === columns * rows) {
     outcome = scores[0] === scores[1] ? 'draw' : Number(scores[1] > scores[0]);
   } else {
     player = 1 - player;
   }
-  render(column, move);
-}
-
-function undo() {
-  const move = history.pop();
-  if (!move) return;
-  field[move.column][move.row] = null;
-  ({player, cards, queue} = move);
-  outcome = null;
-  scores[player] -= move.earned;
-  winning = move.previousHighlight;
-  render(move.column);
+  render(column, {column, row, player: owner, earned});
 }
 
 function showSetup() {
@@ -554,7 +536,6 @@ for (const button of modeButtons) {
 renderPickers();
 get('start').addEventListener('click', startGame);
 get('drop').addEventListener('click', drop);
-get('undo').addEventListener('click', undo);
 get('close').addEventListener('click', () => get('card').close());
 get('hint').addEventListener('click', () => {
   get('hint-word').hidden = false;
@@ -565,7 +546,7 @@ get('card').addEventListener('close', () => {
   if (!get('card').open) pending = null;
 });
 get('new').addEventListener('click', () => {
-  if (history.length && outcome === null) get('restart').showModal();
+  if (moveCount && outcome === null) get('restart').showModal();
   else showSetup();
 });
 get('continue').addEventListener('click', () => get('restart').close());
@@ -573,20 +554,6 @@ get('confirm').addEventListener('click', () => {
   get('restart').close();
   showSetup();
 });
-if (document.fullscreenEnabled) {
-  get('fullscreen').hidden = false;
-  get('fullscreen').addEventListener('click', async () => {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else await document.documentElement.requestFullscreen();
-    } catch {
-      get('fullscreen').hidden = true;
-    }
-  });
-  document.addEventListener('fullscreenchange', () => {
-    get('fullscreen').textContent = document.fullscreenElement ? 'Выйти из полноэкранного режима' : 'На весь экран';
-  });
-}
 </script>
 </body>
 </html>
