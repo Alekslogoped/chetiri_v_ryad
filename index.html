@@ -184,8 +184,48 @@ dialog::backdrop { background:#17263c75 }
 .role-sign.active {
   filter:drop-shadow(0 2px 3px #301b1485) drop-shadow(0 0 4px #ffdc927d);
 }
+.wood-button {
+  display:inline-flex; align-items:center; justify-content:center; gap:.5rem;
+  min-height:42px; padding:.5rem .88rem; border:1px solid #66381a; border-radius:10px;
+  color:#39200e; font-weight:800; font-size:.93rem; line-height:1.15;
+  background:
+    radial-gradient(ellipse at 16% 0%, #fff0ad73, transparent 67%),
+    repeating-linear-gradient(174deg, transparent 0 5px, #74421d22 6px, #fff0b82b 7px, transparent 9px 12px),
+    linear-gradient(180deg,#edba70,#d99a52 70%,#bd7c3b);
+  text-shadow:0 1px #ffe9b092;
+  box-shadow:inset 0 0 0 2px #ffd489a6, inset 0 -5px 7px #7d451e44, 0 3px 0 #6a3b20, 0 5px 9px #281a1c52;
+}
+.wood-button:hover { filter:brightness(1.09) }
+.wood-button:active {
+  transform:translateY(2px);
+  box-shadow:inset 0 0 0 2px #ffd489a6, inset 0 -5px 7px #7d451e44, 0 1px 0 #6a3b20;
+}
+.wood-button:focus-visible { outline:2px solid #fff2b7; outline-offset:2px }
+.rules-icon {
+  display:inline-flex; width:1.06rem; height:.8rem; flex:none; color:#684019;
+}
+.rules-icon::before, .rules-icon::after {
+  content:""; flex:1; border:1.5px solid currentColor; border-radius:2px 2px 1px 1px;
+  background:repeating-linear-gradient(180deg, transparent 0 2px, #68401959 2px 3px);
+}
+.rules-icon::after { border-left:0 }
+.restart-icon { color:#684019; font-size:1.25rem; line-height:.8 }
+#rules-dialog {
+  width:min(94vw,500px); padding:clamp(18px,4.4vw,32px); color:#3f2b18;
+  border:2px solid #a96d35; border-radius:19px;
+  background:radial-gradient(ellipse at 50% 14%,#fff5db,#f7e3b7);
+  box-shadow:inset 0 0 0 4px #f8dca1, inset 0 0 0 5px #ba874e87, 0 19px 62px #20180070;
+}
+#rules-dialog::backdrop { background:#19271bb3 }
+#rules-title { color:#58321a }
+.rules-list {
+  margin:1rem 0; padding-left:1.4em; text-align:left; font-size:.97rem; line-height:1.42;
+}
+.rules-list li + li { margin-top:.55em }
+.rules-list li::marker { color:#865020; font-weight:800 }
+.rules-draw { margin:.75rem 0 1rem; color:#644425; font-size:.89rem; line-height:1.4 }
 @media(max-width:680px) {
-  header .btn { padding:6px 8px; font-size:.8rem }
+  header .wood-button { padding-inline:.66rem; font-size:.84rem }
   .stage-player { translate:0 -16px }
   .game { grid-template-columns:minmax(53px,18%) minmax(0,1fr) minmax(53px,18%); padding-top:25px }
   .board { --card-height:27px; --card-gap:4px }
@@ -208,7 +248,8 @@ dialog::backdrop { background:#17263c75 }
 <body>
 <main>
   <header id="game-actions" hidden>
-    <button class="btn" type="button" id="new">Новая партия</button>
+    <button class="wood-button" type="button" id="rules-button" aria-haspopup="dialog"><span class="rules-icon" aria-hidden="true"></span>Правила</button>
+    <button class="wood-button" type="button" id="new"><span class="restart-icon" aria-hidden="true">↻</span>Новая партия</button>
   </header>
 
   <section class="panel setup" id="setup" aria-labelledby="setup-title">
@@ -243,6 +284,18 @@ dialog::backdrop { background:#17263c75 }
     <p id="hint-word" class="hint-word" aria-live="polite" hidden></p>
   </div>
   <div class="dialog-actions"><button class="btn primary" type="button" id="drop">Опустить фишку</button></div>
+</dialog>
+
+<dialog id="rules-dialog" aria-labelledby="rules-title">
+  <h2 id="rules-title" tabindex="-1" autofocus>Правила игры</h2>
+  <ol class="rules-list">
+    <li>Выберите задания на твёрдый звук [З] и по одному троллю для ученика и педагога. <strong>Ученик ходит первым.</strong></li>
+    <li>В свой ход нажмите на картинку над столбцом, в котором есть свободная клетка. Назовите картинку или произнесите словосочетание вслух. На уровне «Словосочетания» фраза появляется сразу. На остальных уровнях можно открыть подсказку.</li>
+    <li>Нажмите «Опустить фишку». Она упадёт в выбранный столбец, и ход перейдёт к другому игроку. Тролль того, кто ходит, подсвечивается.</li>
+    <li>Побеждает тот, кто первым соберёт <strong>четыре свои фишки подряд</strong> по горизонтали, вертикали или диагонали. Его тролль подпрыгнет, и партия завершится.</li>
+  </ol>
+  <p class="rules-draw">Если все клетки заполнились и никто не собрал четыре фишки подряд, объявляется ничья.</p>
+  <button class="wood-button" id="close-rules" type="button">К игре</button>
 </dialog>
 
 <dialog id="restart" aria-labelledby="restart-title">
@@ -563,6 +616,9 @@ get('hint').addEventListener('click', () => {
 get('card').addEventListener('close', () => {
   if (!get('card').open) pending = null;
 });
+get('rules-button').addEventListener('click', () => get('rules-dialog').showModal());
+get('close-rules').addEventListener('click', () => get('rules-dialog').close());
+get('rules-dialog').addEventListener('close', () => get('rules-button').focus({preventScroll:true}));
 get('new').addEventListener('click', () => {
   if (moveCount && outcome === null) get('restart').showModal();
   else showSetup();
