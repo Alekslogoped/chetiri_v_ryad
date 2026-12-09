@@ -30,6 +30,17 @@ main { max-width:1250px; margin:auto; padding:clamp(14px, 3.5vh, 38px) clamp(12p
 header { display:flex; justify-content:flex-end; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:10px }
 h2,p { margin:0 }
 h2 { font-size:clamp(1.25rem,3.5vw,1.8rem); letter-spacing:-.03em }
+main:has(.cover:not([hidden])) {
+  max-width:none; min-height:100dvh; padding:0; display:grid; place-items:center;
+}
+.cover { position:relative; width:min(100%,calc(100dvh * 1.777)); }
+.cover img { display:block; width:100%; height:auto; }
+.cover-play {
+  position:absolute; top:87%; left:34.7%; width:30.6%; height:16%; min-height:44px;
+  transform:translateY(-50%); border:0; border-radius:clamp(12px,4vw,56px); background:transparent;
+}
+.cover-play:hover { background:#ffe5a22b }
+.cover-play:focus-visible { outline:3px solid #fff6ce; outline-offset:3px }
 main:has(.setup:not([hidden])) {
   min-height:100dvh; display:grid; align-items:center;
 }
@@ -278,6 +289,10 @@ dialog::backdrop { background:#17263c75 }
 </head>
 <body>
 <main>
+  <section class="cover" id="cover" aria-label="Игра с троллями. Звук З">
+    <img src="assets/cover.webp" width="1672" height="941" alt="" fetchpriority="high">
+    <button class="cover-play" id="cover-play" type="button" aria-label="Играть"></button>
+  </section>
   <header id="game-actions" hidden>
     <button class="wood-button" type="button" id="fullscreen" aria-pressed="false">На весь экран</button>
     <button class="wood-button" type="button" id="rules-button" aria-haspopup="dialog"><span class="rules-icon" aria-hidden="true"></span>Правила</button>
@@ -285,7 +300,7 @@ dialog::backdrop { background:#17263c75 }
     <p class="fullscreen-status" id="fullscreen-status" role="status" hidden></p>
   </header>
 
-  <section class="setup" id="setup" aria-labelledby="setup-title">
+  <section class="setup" id="setup" aria-labelledby="setup-title" hidden>
     <h2 id="setup-title">Выберите задания</h2>
     <div class="modes" role="group" aria-label="Набор заданий">
       <button class="mode" type="button" data-mode="start" aria-pressed="true">
@@ -650,6 +665,10 @@ for (const button of modeButtons) {
   });
 }
 renderPickers();
+get('cover-play').addEventListener('click', () => {
+  get('cover').hidden = true;
+  showSetup();
+});
 get('start').addEventListener('click', startGame);
 get('drop').addEventListener('click', drop);
 get('close').addEventListener('click', () => get('card').close());
