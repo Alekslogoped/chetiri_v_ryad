@@ -30,18 +30,39 @@ main { max-width:1250px; margin:auto; padding:clamp(14px, 3.5vh, 38px) clamp(12p
 header { display:flex; justify-content:flex-end; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:10px }
 h2,p { margin:0 }
 h2 { font-size:clamp(1.25rem,3.5vw,1.8rem); letter-spacing:-.03em }
-.panel { border:1px solid var(--line); background:#fffdf5f5; border-radius:24px; padding:clamp(15px,3vw,28px); box-shadow:0 12px 36px #34455b0e }
-.setup { max-width:760px; margin:auto }
-.setup h2 { margin-bottom:10px }
-.setup h2:not(:first-child) { margin-top:17px }
-.modes { display:grid; grid-template-columns:1fr 1fr; gap:10px }
-.mode {
-  display:flex; flex-direction:column; gap:4px; text-align:left; padding:9px 12px; border:1px solid var(--line);
-  border-radius:15px; background:#f8fbfa; min-height:57px; justify-content:center;
+main:has(.setup:not([hidden])) {
+  min-height:100dvh; display:grid; align-items:center;
 }
-.mode strong { font-size:clamp(.9rem,3.3vw,1.08rem) }
-.mode span { color:var(--muted); font-size:.87rem }
-.mode[aria-pressed=true] { border-color:var(--teal); background:#e7f5ed; box-shadow:inset 0 0 0 1px var(--teal) }
+.setup {
+  width:min(100%,820px); margin-inline:auto; padding:clamp(17px,4vw,32px);
+  color:#38251a; border:6px solid transparent; border-radius:26px;
+  background:
+    radial-gradient(ellipse at 50% 0%,#fff5d9,#f1d9ac) padding-box,
+    repeating-linear-gradient(176deg,#a36738 0 3px,#bc824b 4px,#be8650 6px,#92592f 7px) border-box;
+  box-shadow:inset 0 0 0 1px #7b4b28, inset 0 0 0 4px #ffecbd, 0 0 0 1px #6e4529, 0 13px 40px #23331876;
+}
+.setup h2 { color:#54321d; text-align:center; margin-bottom:12px }
+.setup h2:not(:first-child) { margin-top:19px }
+.modes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+.mode {
+  display:grid; grid-template-columns:clamp(29px,7vw,56px) minmax(0,1fr);
+  align-items:center; gap:clamp(5px,1.6vw,12px); text-align:left;
+  padding:7px clamp(5px,1.4vw,12px); border:1px solid #bc935d; border-radius:12px;
+  background:linear-gradient(145deg,#fffae9,#f5e5c8); min-height:63px;
+  box-shadow:inset 0 0 0 1px #fff7de;
+}
+.mode img { display:block; width:100%; height:clamp(32px,7vw,52px); object-fit:contain }
+.mode-label { display:grid; gap:2px }
+.mode strong { font-size:clamp(.8rem,2.5vw,1.02rem); line-height:1.16 }
+.mode-example { color:#604a34; font-size:clamp(.68rem,2.15vw,.84rem); line-height:1.2 }
+.mode:hover { border-color:#7e592c; background:#fff4d8 }
+.mode[aria-pressed="true"], .troll-option[aria-pressed="true"] {
+  border-color:#526734; background:linear-gradient(145deg,#eef2d2,#dce8b6);
+  box-shadow:inset 0 0 0 1px #657c40, 0 2px 5px #55672d24;
+}
+.setup button:focus-visible { outline:2px solid #523921; outline-offset:2px }
+.setup #start { display:flex; width:max-content; max-width:100%; margin:0 auto; padding-inline:1.45rem }
+.setup .setup-note { margin:15px 0 12px; text-align:center; color:#60452d; font-size:.88rem }
 .setup-note { font-size:.95rem; line-height:1.5; color:var(--muted); margin:18px 0 }
 .btn { border:1px solid var(--line); border-radius:12px; padding:.68rem .92rem; background:white; font-weight:700 }
 .btn:hover:not(:disabled) { background:#eef6f3 }
@@ -140,17 +161,21 @@ dialog::backdrop { background:#17263c75 }
 .hint-button { background:none; border:0; color:var(--teal); text-decoration:underline; text-underline-offset:3px; padding:7px }
 .dialog-actions { display:flex; gap:8px; justify-content:center; flex-wrap:wrap }
 .close { position:absolute; top:6px; right:8px; background:none; border:0; font-size:1.5rem; line-height:1.1; padding:6px; color:var(--muted) }
-.pickers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px }
-.picker { min-width:0 }
-.picker-title { display:flex; align-items:center; gap:7px; font-weight:800; margin-bottom:7px }
+.pickers { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+.picker {
+  min-width:0; padding:8px; border:1px solid #bd965f; border-radius:14px;
+  background:#b47b3c16; box-shadow:inset 0 1px #fff0ce;
+}
+.picker-title { display:flex; align-items:center; justify-content:center; gap:7px; font-weight:800; margin-bottom:7px }
 .picker-title .token { width:19px; flex:0 0 19px }
 .troll-options { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px }
 .troll-option {
-  border:1px solid var(--line); background:#f8fbfa; border-radius:11px; padding:4px 1px 5px;
+  border:1px solid #c6a572; background:linear-gradient(155deg,#fff8e5,#f3e2bf);
+  border-radius:9px; padding:4px 1px 5px;
   min-width:0; display:grid; justify-items:center; font-size:.69rem; font-weight:800;
 }
-.troll-option[aria-pressed=true] { border-color:var(--teal); background:#e6f5ed; box-shadow:inset 0 0 0 1px var(--teal) }
-.troll-option:disabled { opacity:.45 }
+.troll-option:hover:not(:disabled):not([aria-pressed="true"]) { border-color:#7e592c; background:#ffefd0 }
+.troll-option:disabled { opacity:.5 }
 .troll-preview {
   display:block; width:100%; max-width:62px; height:clamp(42px,8vh,64px);
   object-fit:contain; object-position:center bottom;
@@ -234,7 +259,9 @@ dialog::backdrop { background:#17263c75 }
   .picture.pair,.picture.abv { font-size:clamp(.56rem,2.15vw,.88rem) }
 }
 @media(max-width:480px) {
-  .pickers { grid-template-columns:minmax(0,1fr); gap:10px }
+  .setup { padding:15px 11px; border-width:4px; border-radius:19px }
+  .modes { gap:7px }
+  .pickers { grid-template-columns:minmax(0,1fr); gap:8px }
 }
 @media(max-height:550px) and (min-width:681px) {
   header { margin-bottom:6px }
@@ -252,18 +279,30 @@ dialog::backdrop { background:#17263c75 }
     <button class="wood-button" type="button" id="new"><span class="restart-icon" aria-hidden="true">↻</span>Новая партия</button>
   </header>
 
-  <section class="panel setup" id="setup" aria-labelledby="setup-title">
+  <section class="setup" id="setup" aria-labelledby="setup-title">
     <h2 id="setup-title">Выберите задания</h2>
     <div class="modes" role="group" aria-label="Набор заданий">
-      <button class="mode" type="button" data-mode="start" aria-pressed="true"><strong>В начале слова</strong><span>зонт, заяц</span></button>
-      <button class="mode" type="button" data-mode="middle" aria-pressed="false"><strong>В середине слова</strong><span>коза, берёза</span></button>
-      <button class="mode" type="button" data-mode="cluster" aria-pressed="false"><strong>В стечении согласных</strong><span>змея, гнездо</span></button>
-      <button class="mode" type="button" data-mode="phrase" aria-pressed="false"><strong>Словосочетания</strong><span>золотой зонт, забавный зайка</span></button>
+      <button class="mode" type="button" data-mode="start" aria-pressed="true">
+        <img src="assets/words/z-initial/zayats.webp" alt="" width="56" height="52">
+        <span class="mode-label"><strong>В начале слова</strong><span class="mode-example">зонт, заяц</span></span>
+      </button>
+      <button class="mode" type="button" data-mode="middle" aria-pressed="false">
+        <img src="assets/words/z-middle/koza.webp" alt="" width="56" height="52">
+        <span class="mode-label"><strong>В середине слова</strong><span class="mode-example">коза, берёза</span></span>
+      </button>
+      <button class="mode" type="button" data-mode="cluster" aria-pressed="false">
+        <img src="assets/words/z-cluster/zmeya.webp" alt="" width="56" height="52">
+        <span class="mode-label"><strong>В стечении согласных</strong><span class="mode-example">змея, гнездо</span></span>
+      </button>
+      <button class="mode" type="button" data-mode="phrase" aria-pressed="false">
+        <img src="assets/words/z-phrases/zolotoy-zont.webp" alt="" width="56" height="52">
+        <span class="mode-label"><strong>Словосочетания</strong><span class="mode-example">золотой зонт, забавный зайка</span></span>
+      </button>
     </div>
     <h2>Выберите троллей</h2>
     <div class="pickers" id="pickers"></div>
-    <p class="setup-note">Выберите столбец, назовите картинку и опустите фишку. Побеждает тот, кто первым соберёт четыре свои фишки подряд по горизонтали, вертикали или диагонали.</p>
-    <button class="btn primary" type="button" id="start">Начать игру</button>
+    <p class="setup-note">Назовите картинку и опустите фишку. Соберите четыре свои фишки подряд.</p>
+    <button class="wood-button" type="button" id="start">Начать игру</button>
   </section>
 
   <section class="game" id="game" aria-label="Игровое поле" hidden>
