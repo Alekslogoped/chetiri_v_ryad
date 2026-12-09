@@ -217,7 +217,7 @@ dialog::backdrop { background:#17263c75 }
       <button class="mode" type="button" data-mode="start" aria-pressed="true"><strong>В начале слова</strong><span>зонт, заяц</span></button>
       <button class="mode" type="button" data-mode="middle" aria-pressed="false"><strong>В середине слова</strong><span>коза, берёза</span></button>
       <button class="mode" type="button" data-mode="cluster" aria-pressed="false"><strong>В стечении согласных</strong><span>змея, гнездо</span></button>
-      <button class="mode" type="button" data-mode="phrase" aria-pressed="false"><strong>Словосочетания</strong><span>зубная щётка, золотая звезда</span></button>
+      <button class="mode" type="button" data-mode="phrase" aria-pressed="false"><strong>Словосочетания</strong><span>золотой зонт, забавный зайка</span></button>
     </div>
     <h2>Выберите троллей</h2>
     <div class="pickers" id="pickers"></div>
@@ -290,10 +290,18 @@ const sets = {
     ['зрачок','','z-cluster/zrachok']
   ],
   phrase: [
-    ['красный зонт','☂️🔴'], ['белый заяц','🐇⚪'], ['зубная щётка','🪥🦷'],
-    ['золотая звезда','⭐🪙'], ['красная роза','🌹'], ['золотая монета','🪙'],
-    ['спелая кукуруза','🌽'], ['горячий завтрак','🍳♨️'], ['яркая звезда','🌟'],
-    ['громкий звонок','🔔🔊'], ['птичье гнездо','🐦🪺'], ['длинная змея','🐍📏']
+    ['золотой зонт','','z-phrases/zolotoy-zont'],
+    ['забавный зайка','','z-phrases/zabavny-zayka'],
+    ['заводная коза','','z-phrases/zavodnaya-koza'],
+    ['званый завтрак','','z-phrases/zvany-zavtrak'],
+    ['запах мимозы','','z-phrases/zapah-mimozy'],
+    ['звонкий звонок','','z-phrases/zvonkiy-zvonok'],
+    ['золотая ваза','','z-phrases/zolotaya-vaza'],
+    ['загадочный за́мок','','z-phrases/zagadochny-zamok'],
+    ['знаменитый музыкант','','z-phrases/znamenity-muzykant'],
+    ['золотой зуб','','z-phrases/zolotoy-zub'],
+    ['знакомое здание','','z-phrases/znakomoe-zdanie'],
+    ['забытая заколка','','z-phrases/zabytaya-zakolka']
   ]
 };
 const get = id => document.getElementById(id);
@@ -467,13 +475,17 @@ function render(focusColumn, lastMove) {
 function openCard(column) {
   pending = column;
   const [word] = cards[column];
-  get('card-title').textContent = selectedMode === 'phrase' ? 'Скажи словосочетание' : 'Назови картинку';
+  const isPhrase = selectedMode === 'phrase';
+  get('card-title').textContent = isPhrase ? 'Скажи словосочетание' : 'Назови картинку';
   renderPicture(get('card-picture'), cards[column]);
   get('hint-word').textContent = word;
-  get('hint-word').hidden = true;
-  get('hint').hidden = false;
-  get('card').showModal();
-  get('hint').focus();
+  get('hint-word').hidden = !isPhrase;
+  get('hint').hidden = isPhrase;
+  const dialog = get('card');
+  if (isPhrase) dialog.setAttribute('aria-describedby', 'hint-word');
+  else dialog.removeAttribute('aria-describedby');
+  dialog.showModal();
+  get(isPhrase ? 'drop' : 'hint').focus();
 }
 
 function findWinningCells(column, row, owner) {
