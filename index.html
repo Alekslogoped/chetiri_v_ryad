@@ -220,6 +220,10 @@ dialog::backdrop { background:#17263c75 }
   text-shadow:0 1px #ffe9b092;
   box-shadow:inset 0 0 0 2px #ffd489a6, inset 0 -5px 7px #7d451e44, 0 3px 0 #6a3b20, 0 5px 9px #281a1c52;
 }
+.fullscreen-status {
+  flex-basis:100%; text-align:right; color:#422a17; font-size:.85rem;
+  background:#fff2d6; border-radius:8px; padding:.38rem .6rem;
+}
 .wood-button:hover { filter:brightness(1.09) }
 .wood-button:active {
   transform:translateY(2px);
@@ -275,8 +279,10 @@ dialog::backdrop { background:#17263c75 }
 <body>
 <main>
   <header id="game-actions" hidden>
+    <button class="wood-button" type="button" id="fullscreen" aria-pressed="false">На весь экран</button>
     <button class="wood-button" type="button" id="rules-button" aria-haspopup="dialog"><span class="rules-icon" aria-hidden="true"></span>Правила</button>
     <button class="wood-button" type="button" id="new"><span class="restart-icon" aria-hidden="true">↻</span>Новая партия</button>
+    <p class="fullscreen-status" id="fullscreen-status" role="status" hidden></p>
   </header>
 
   <section class="setup" id="setup" aria-labelledby="setup-title">
@@ -655,6 +661,32 @@ get('hint').addEventListener('click', () => {
 get('card').addEventListener('close', () => {
   if (!get('card').open) pending = null;
 });
+const fullscreenButton = get('fullscreen');
+const fullscreenStatus = get('fullscreen-status');
+
+fullscreenButton.addEventListener('click', async () => {
+  fullscreenStatus.hidden = true;
+  if (!document.fullscreenEnabled) {
+    fullscreenStatus.textContent = 'Полноэкранный режим здесь недоступен.';
+    fullscreenStatus.hidden = false;
+    return;
+  }
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    fullscreenStatus.textContent = 'Не удалось переключить полноэкранный режим.';
+    fullscreenStatus.hidden = false;
+  }
+});
+
+document.addEventListener('fullscreenchange', () => {
+  const isFullscreen = Boolean(document.fullscreenElement);
+  fullscreenButton.textContent = isFullscreen ? 'Обычный экран' : 'На весь экран';
+  fullscreenButton.setAttribute('aria-pressed', String(isFullscreen));
+  fullscreenStatus.hidden = true;
+});
+
 get('rules-button').addEventListener('click', () => get('rules-dialog').showModal());
 get('close-rules').addEventListener('click', () => get('rules-dialog').close());
 get('rules-dialog').addEventListener('close', () => get('rules-button').focus({preventScroll:true}));
